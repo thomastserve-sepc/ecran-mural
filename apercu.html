@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Écran">
+<title>Écran mural</title>
+<style>
+*{box-sizing:border-box;-webkit-box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#15171c;color:#f2f4f8;
+  font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;
+  -webkit-user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer;outline:none}
+.row{display:-webkit-box;display:-webkit-flex;display:flex}
+.col{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
+.f1{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;min-height:0}
+.mid{-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+
+#app{position:absolute;top:0;left:0;right:0;bottom:0;padding:16px 14px 8px;
+  background:-webkit-linear-gradient(top left,#1d2027,#121418);background:linear-gradient(to bottom right,#1d2027,#121418)}
+#corps{margin:0 -6px}
+.carte{background:-webkit-linear-gradient(top left,#2c2f38,#23262d);background:linear-gradient(to bottom right,#2c2f38,#23262d);
+  border-radius:26px;margin:0 6px 12px;padding:16px 18px;overflow:hidden;position:relative;
+  box-shadow:0 12px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.05)}
+.carte h2{font-size:17px;font-weight:600;color:#fff;margin-bottom:12px;height:24px;line-height:24px}
+.carte h2 em{font-style:normal;color:#ff9f43}
+.carte h2 small{float:right;font-size:12px;font-weight:400;color:rgba(255,255,255,.4)}
+.plus{float:right;width:30px;height:30px;margin:-3px -4px 0 10px;border-radius:15px;font-size:22px;font-weight:300;line-height:28px;color:#fff;
+  background:-webkit-linear-gradient(top left,#4cc3ff,#1f7cff);background:linear-gradient(to bottom right,#4cc3ff,#1f7cff);box-shadow:0 6px 14px rgba(31,124,255,.45)}
+.creux{background:rgba(0,0,0,.18);border-radius:20px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.03)}
+.defile{overflow-y:auto;-webkit-overflow-scrolling:touch;height:100%;padding-bottom:28px}
+.vide{color:rgba(255,255,255,.4);font-size:15px;padding:6px 0}
+.err{color:#ff8a8a;font-size:14px;padding:4px 0}
+
+/* Horloge */
+#horl{padding:18px 22px 16px}
+#salut{font-size:16px;color:rgba(255,255,255,.55)}
+#salut b{color:#ff9f43;font-weight:600}
+#heure{font-size:96px;font-weight:200;letter-spacing:-4px;line-height:1;margin:4px 0 2px}
+#date{font-size:18px;color:rgba(255,255,255,.75)}
+#prochain{margin-top:12px;font-size:14px;color:rgba(255,255,255,.6);padding:9px 12px}
+#prochain b{color:#4cc3ff;font-weight:600}
+
+/* Agenda */
+.jour{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.45);margin:14px 0 8px}
+.jour:first-child{margin-top:0}
+.jour.auj{color:#4cc3ff}
+.ev{display:-webkit-box;display:-webkit-flex;display:flex;padding:10px 12px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.04)}
+.ev .pt{width:4px;border-radius:2px;margin-right:12px;-webkit-flex-shrink:0;flex-shrink:0;background:#888}
+.ev .q{width:86px;font-size:14px;color:rgba(255,255,255,.55);-webkit-flex-shrink:0;flex-shrink:0;padding-top:2px}
+.ev .t{font-size:17px;line-height:1.25;font-weight:500}
+.ev .l{font-size:12px;color:rgba(255,255,255,.45);margin-top:2px}
+.ev.passe{opacity:.35}
+.ev.encours{background:-webkit-linear-gradient(left,rgba(49,180,255,.28),rgba(49,180,255,.06));background:linear-gradient(to right,rgba(49,180,255,.28),rgba(49,180,255,.06));box-shadow:inset 0 0 0 1px rgba(76,195,255,.45)}
+
+/* Météo */
+#metTop{padding-bottom:12px}
+#nowIco{font-size:74px;line-height:1;margin-right:12px;text-shadow:0 8px 18px rgba(0,0,0,.4)}
+#nowT{font-size:58px;font-weight:600;letter-spacing:-2px;line-height:1}
+#nowMm{font-size:24px;font-weight:300;color:rgba(255,255,255,.55)}
+#nowD{font-size:14px;color:rgba(255,255,255,.6);margin-top:4px}
+#jours{padding:4px 14px}
+.jr{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.jr:last-child{border-bottom:0}
+.jr .i{width:40px;font-size:26px}
+.jr .n{font-size:11px;color:rgba(255,255,255,.45)}
+.jr .d{font-size:15px;font-weight:600}
+.jr .tp{font-size:16px;font-weight:600;text-align:right}
+.jr .tp span{font-size:12px;font-weight:400;color:rgba(255,255,255,.45)}
+.jr .pl{font-size:11px;color:#4cc3ff;margin-right:10px}
+#arc{height:70px}
+#sol{padding:12px 18px 12px}
+.solL{-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.5)}
+.solL b{color:#fff;font-weight:600}
+.stats{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.st{width:50%;padding:8px 6px 8px 12px;border-left:3px solid #ff4d6d;margin:4px 0}
+.st b{display:block;font-size:24px;font-weight:500;letter-spacing:-.5px}
+.st span{font-size:12px;color:rgba(255,255,255,.45)}
+
+/* Rappels / notes */
+.rap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;padding:8px 0;font-size:17px;line-height:1.3}
+.rap i{width:22px;height:22px;border-radius:50%;margin:0 12px 0 0;-webkit-flex-shrink:0;flex-shrink:0;border:2px solid rgba(255,255,255,.3)}
+.rap.ipad i{border-color:#ff9f43;box-shadow:0 0 10px rgba(255,159,67,.35)}
+.rap small{display:block;font-size:12px;color:#ff9f43;margin-top:2px}
+.noteI{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:9px 10px 9px 12px;margin-bottom:7px;border-radius:14px;background:rgba(139,92,246,.16);border-left:3px solid #a78bfa;font-size:16px;line-height:1.3}
+.noteI button{width:28px;height:28px;font-size:14px;color:rgba(255,255,255,.45);-webkit-flex-shrink:0;flex-shrink:0;margin-left:6px}
+#notes .txt{font-size:16px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;color:rgba(255,255,255,.85)}
+#notes .txt b{display:block;color:#a78bfa;font-size:13px;margin:10px 0 2px}
+
+/* Lumières */
+.grille{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
+.tuile{width:50%;padding:5px}
+.tuile .in{position:relative;border-radius:20px;padding:12px 12px 10px;background:-webkit-linear-gradient(top left,#30343e,#272a32);background:linear-gradient(to bottom right,#30343e,#272a32);
+  box-shadow:0 8px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);text-align:center}
+.tuile .etq{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;color:rgba(255,255,255,.4)}
+.sw{position:absolute;top:10px;right:10px;width:36px;height:20px;border-radius:10px;background:rgba(0,0,0,.35)}
+.sw i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:7px;background:#5b606c;-webkit-transition:left .2s;transition:left .2s}
+.tuile .ic{display:block;width:40px;height:40px;line-height:40px;margin:22px auto 6px;border-radius:20px;font-size:20px;background:rgba(255,255,255,.06)}
+.tuile .tg{display:block;width:100%}
+.tuile b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tuile em{display:block;font-style:normal;font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}
+.tuile .ctl{margin-top:8px}
+.tuile .ctl button{-webkit-box-flex:1;-webkit-flex:1;flex:1;height:26px;border-radius:9px;background:rgba(0,0,0,.2);font-size:17px;line-height:24px}
+.tuile .ctl button:first-child{margin-right:6px}
+.tuile.on .etq{color:#fff}
+.tuile.on .sw{background:rgba(255,255,255,.35)}
+.tuile.on .sw i{left:19px;background:#fff}
+.tuile.on .ic{background:rgba(255,255,255,.25)}
+.tuile.on em{color:rgba(255,255,255,.85)}
+.tuile.on.c0 .in{background:-webkit-linear-gradient(top left,#ffb347,#ff7a18);background:linear-gradient(to bottom right,#ffb347,#ff7a18);box-shadow:0 10px 22px rgba(255,122,24,.4)}
+.tuile.on.c1 .in{background:-webkit-linear-gradient(top left,#4cc9ff,#1f8bff);background:linear-gradient(to bottom right,#4cc9ff,#1f8bff);box-shadow:0 10px 22px rgba(31,139,255,.4)}
+.tuile.on.c2 .in{background:-webkit-linear-gradient(top left,#b07cff,#7b3fe4);background:linear-gradient(to bottom right,#b07cff,#7b3fe4);box-shadow:0 10px 22px rgba(123,63,228,.4)}
+.tuile.on.c3 .in{background:-webkit-linear-gradient(top left,#ff6fa0,#ff2e63);background:linear-gradient(to bottom right,#ff6fa0,#ff2e63);box-shadow:0 10px 22px rgba(255,46,99,.4)}
+.tuile.on .ctl button{background:rgba(255,255,255,.22)}
+.tuile.attente{opacity:.5}
+#toutOff{float:right;font-size:12px;font-weight:600;color:#ff9f43;padding:0 0 0 10px}
+
+/* Pied */
+#pied{font-size:11px;color:rgba(255,255,255,.32);padding:0 8px;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
+#reglBtn{font-size:11px;color:rgba(255,255,255,.32);padding:0 0 0 20px}
+
+/* Horloge de veille */
+#amb{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;z-index:8;display:none}
+#ambBox{position:absolute;left:0;right:0;top:50%;margin-top:-215px;text-align:center;-webkit-transition:-webkit-transform 2s;transition:transform 2s}
+#ambH{font-size:340px;font-weight:200;letter-spacing:-16px;line-height:1;color:#f7e6ea;white-space:nowrap}
+#ambD{display:inline;font-size:28px;font-weight:300;color:rgba(255,255,255,.6)}
+#ambM{display:inline;font-size:28px;font-weight:300;color:rgba(255,255,255,.6);margin-left:22px}
+#ambE{display:none}
+#amb.nuit #ambBox{opacity:.45}
+
+/* Réglages */
+#regl{position:absolute;top:0;left:0;right:0;bottom:0;background:#15171c;z-index:9;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:34px 44px}
+#regl h1{font-size:30px;font-weight:300;margin-bottom:20px}
+#regl label{display:block;font-size:14px;color:rgba(255,255,255,.6);margin:16px 0 6px}
+#regl input{width:100%;font-size:17px;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:#23262d;color:#fff;-webkit-appearance:none;-webkit-user-select:text}
+#regl .bts{margin-top:20px}
+#regl .bts button,#regl .bts a{display:inline-block;padding:12px 18px;border-radius:14px;background:#1f8bff;color:#fff;font-size:16px;margin:0 10px 10px 0;text-decoration:none}
+#regl .bts .gris{background:#2c2f38}
+#reglMsg{font-size:16px;margin-top:10px;min-height:22px}
+#lien{font-size:13px;color:rgba(255,255,255,.55);word-break:break-all;margin-top:10px;-webkit-user-select:text}
+</style>
+</head>
+<body>
+<div id="app" class="col">
+  <div id="corps" class="row f1">
+    <div class="col" style="width:372px">
+      <div class="carte" id="horl">
+        <div id="salut"></div>
+        <div id="heure">--:--</div>
+        <div id="date"></div>
+        <div id="prochain" class="creux">…</div>
+      </div>
+      <div class="carte f1" id="agenda"><h2>Mon <em>agenda</em> <small id="agMaj"></small></h2><div class="defile" id="agL"></div></div>
+    </div>
+    <div class="col f1">
+      <div class="carte" id="met">
+        <div id="metTop" class="row mid"><div id="nowIco"></div><div class="f1"><div><span id="nowT"></span><span id="nowMm"></span></div><div id="nowD"></div></div></div>
+        <div id="jours" class="creux"></div>
+      </div>
+      <div class="carte" id="sol"><div id="arc"></div><div class="row solL"><span id="lev"></span><span id="cou"></span></div></div>
+      <div class="carte f1" id="stc"><div class="stats" id="stats"></div></div>
+    </div>
+    <div class="col f1">
+      <div class="carte" id="lum"><h2>Mes <em>lumières</em> <span id="toutBloc"></span></h2><div id="lumL"><div class="vide">…</div></div></div>
+      <div class="carte f1" id="rappels"><h2>Rappels <button class="plus" onclick="ajouter('rappels')">+</button><small id="rapMaj"></small></h2><div class="defile" id="rapL"></div></div>
+      <div class="carte f1" id="notes"><h2>Notes <button class="plus" onclick="ajouter('notes')">+</button><small id="notMaj"></small></h2><div class="defile" id="notL"></div></div>
+    </div>
+  </div>
+  <div id="pied" class="row">
+    <span id="etat">Chargement…</span>
+    <button id="reglBtn" onclick="ouvrirReglages()">⚙︎ Réglages</button>
+  </div>
+</div>
+
+<div id="amb" onclick="sortirAmb()">
+  <div id="ambBox">
+    <div id="ambH">--:--</div>
+    <div id="ambD"></div><div id="ambM"></div>
+    <div id="ambE"></div>
+  </div>
+</div>
+
+<div id="regl">
+  <h1>Réglages de l'écran mural</h1>
+  <label>Adresse du script Google (se termine par /exec)</label>
+  <input id="rU" type="url" autocapitalize="off" autocorrect="off" placeholder="https://script.google.com/macros/s/…/exec">
+  <label>Mot secret (le même que dans le script)</label>
+  <input id="rK" type="text" autocapitalize="off" autocorrect="off">
+  <div class="bts">
+    <button onclick="testerReglages()">Tester</button>
+    <button onclick="enregistrerReglages()">Enregistrer et afficher</button>
+    <button class="gris" onclick="fermerReglages()">Fermer</button>
+  </div>
+  <div id="reglMsg"></div>
+  <div id="lienBloc" style="display:none">
+    <label>Lien prêt pour l'iPad (il contient vos réglages) :</label>
+    <div class="bts"><a id="mailLien" href="#">✉︎ M'envoyer ce lien par e-mail</a></div>
+    <div id="lien"></div>
+  </div>
+</div>
+
+<script>
+/* Écran mural — compatible iPad 2 (iOS 9) : JavaScript ES5 uniquement */
+var PRENOM = 'Thomas';
+var CFG = { u: '', k: '' };
+var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+var MC = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+var DONNEES = null, DERNIER_OK = 0, nJsonp = 0, ENVOI_HUE = false;
+var VEILLE_APRES = 3 * 60000, DERNIER_TOUCHER = Date.now();
+
+function $(id) { return document.getElementById(id); }
+function deux(n) { return (n < 10 ? '0' : '') + n; }
+function hm(d) { return deux(d.getHours()) + ':' + deux(d.getMinutes()); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function maj1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function cleJour(d) { return d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate()); }
+function ilYa(ms) {
+  if (!ms) return '';
+  var m = Math.round((Date.now() - ms) / 60000);
+  if (m < 2) return 'à l\'instant';
+  if (m < 60) return 'il y a ' + m + ' min';
+  var h = Math.round(m / 60);
+  if (h < 48) return 'il y a ' + h + ' h';
+  return 'il y a ' + Math.round(h / 24) + ' j';
+}
+
+/* ---------- Réglages ---------- */
+function lireReglages() {
+  var h = location.hash.replace(/^#/, '').split('&'), i, kv, trouve = false;
+  for (i = 0; i < h.length; i++) {
+    kv = h[i].split('=');
+    if (kv[0] === 'u' && kv[1]) { CFG.u = decodeURIComponent(kv[1]); trouve = true; }
+    if (kv[0] === 'k' && kv[1]) { CFG.k = decodeURIComponent(kv[1]); trouve = true; }
+  }
+  try {
+    var s = JSON.parse(localStorage.getItem('ecran_cfg') || '{}');
+    if (!CFG.u) CFG.u = s.u || '';
+    if (!CFG.k) CFG.k = s.k || '';
+    if (trouve) localStorage.setItem('ecran_cfg', JSON.stringify(CFG));
+  } catch (e) {}
+}
+function lienComplet(u, k) {
+  return location.href.split('#')[0] + '#u=' + encodeURIComponent(u) + '&k=' + encodeURIComponent(k);
+}
+function ouvrirReglages() {
+  $('rU').value = CFG.u; $('rK').value = CFG.k; $('reglMsg').innerHTML = '';
+  majLien();
+  $('regl').style.display = 'block';
+}
+function fermerReglages() { $('regl').style.display = 'none'; DERNIER_TOUCHER = Date.now(); }
+function majLien() {
+  var u = $('rU').value.replace(/\s/g, ''), k = $('rK').value.replace(/\s/g, '');
+  if (!u || !k) { $('lienBloc').style.display = 'none'; return; }
+  var l = lienComplet(u, k);
+  $('lien').innerHTML = esc(l);
+  $('mailLien').href = 'mailto:?subject=' + encodeURIComponent('Lien écran mural') + '&body=' + encodeURIComponent(l);
+  $('lienBloc').style.display = 'block';
+}
+function testerReglages() {
+  var u = $('rU').value.replace(/\s/g, ''), k = $('rK').value.replace(/\s/g, '');
+  majLien();
+  $('reglMsg').innerHTML = 'Test en cours…';
+  jsonp(u, k, 'a=ping', function (d) {
+    $('reglMsg').innerHTML = d.ok ? '<span style="color:#30d158">✓ Le script répond, le mot secret est bon.</span>'
+      : '<span style="color:#ff8a8a">✗ ' + esc(d.erreur) + '</span>';
+  }, function (m) { $('reglMsg').innerHTML = '<span style="color:#ff8a8a">✗ Pas de réponse (' + esc(m) + '). Vérifiez l\'adresse.</span>'; });
+}
+function enregistrerReglages() {
+  CFG.u = $('rU').value.replace(/\s/g, ''); CFG.k = $('rK').value.replace(/\s/g, '');
+  try { localStorage.setItem('ecran_cfg', JSON.stringify(CFG)); } catch (e) {}
+  try { history.replaceState(null, '', lienComplet(CFG.u, CFG.k)); } catch (e2) { location.hash = lienComplet(CFG.u, CFG.k).split('#')[1]; }
+  fermerReglages();
+  charger();
+}
+
+/* ---------- Appel au script (JSONP) ---------- */
+function jsonp(u, k, params, ok, ko) {
+  var nom = 'rep' + (++nJsonp), s = document.createElement('script'), fini = false;
+  var minuteur = setTimeout(function () { fin(); ko('délai dépassé'); }, 30000);
+  function fin() {
+    if (fini) return false;
+    fini = true; clearTimeout(minuteur);
+    window[nom] = function () {};
+    if (s.parentNode) s.parentNode.removeChild(s);
+    return true;
+  }
+  window[nom] = function (d) { if (fin()) ok(d); };
+  s.onerror = function () { if (fin()) ko('réseau'); };
+  s.src = u + (u.indexOf('?') < 0 ? '?' : '&') + params + '&k=' + encodeURIComponent(k) + '&cb=' + nom + '&_=' + Date.now();
+  document.body.appendChild(s);
+}
+function recu(d) {
+  DONNEES = d; DERNIER_OK = Date.now();
+  try { localStorage.setItem('ecran_cache', JSON.stringify(d)); } catch (e) {}
+  afficher();
+}
+function charger() {
+  if (!CFG.u || !CFG.k) { $('etat').innerHTML = 'Pas encore réglé — touchez « Réglages »'; ouvrirReglages(); return; }
+  jsonp(CFG.u, CFG.k, 'a=tout', function (d) {
+    if (!d.ok) { $('etat').innerHTML = '<span style="color:#ff8a8a">Erreur : ' + esc(d.erreur) + '</span>'; return; }
+    recu(d);
+  }, function (m) {
+    $('etat').innerHTML = '<span style="color:#ff8a8a">Connexion impossible (' + esc(m) + ') — nouvel essai bientôt</span>' +
+      (DERNIER_OK ? ' · dernières données ' + ilYa(DERNIER_OK) : '');
+  });
+}
+
+/* ---------- Horloge et veille ---------- */
+function salutation(h) {
+  if (h >= 5 && h < 12) return 'Bonjour';
+  if (h >= 12 && h < 18) return 'Bon après-midi';
+  if (h >= 18 && h < 22) return 'Bonsoir';
+  return 'Bonne nuit';
+}
+function prochainEvenement() {
+  if (!DONNEES || !DONNEES.agenda || !DONNEES.agenda.evenements) return null;
+  var ev = DONNEES.agenda.evenements, now = Date.now(), fin = new Date(), i, best = null;
+  fin.setHours(23, 59, 59, 999);
+  for (i = 0; i < ev.length; i++) {
+    if (ev[i].j || !(ev[i].e > now) || ev[i].s > fin.getTime()) continue;
+    if (!best || ev[i].s < best.s) best = ev[i];
+  }
+  return best;
+}
+function majProchain() {
+  var p = prochainEvenement();
+  $('prochain').innerHTML = p ? (p.s <= Date.now() ? '<b>En cours</b> · ' : '<b>' + hm(new Date(p.s)) + '</b> · ') + esc(p.t)
+    : 'Plus rien de prévu aujourd\'hui';
+}
+function majAmb(d, nuit) {
+  $('ambH').innerHTML = hm(d);
+  $('ambD').innerHTML = maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+  var m = DONNEES && DONNEES.meteo && DONNEES.meteo.actuel;
+  $('ambM').innerHTML = m ? code(m.code, m.jour)[0] + '&nbsp; ' + Math.round(m.temp) + '° &nbsp;·&nbsp; ' + esc(DONNEES.ville || '') : '';
+  var mi = d.getMinutes(), dx = ((mi * 37) % 41) - 20, dy = ((mi * 53) % 31) - 15;
+  var tr = 'translate(' + dx + 'px,' + dy + 'px)';
+  $('ambBox').style.webkitTransform = tr; $('ambBox').style.transform = tr;
+  $('amb').className = nuit ? 'nuit' : '';
+}
+function tic() {
+  var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+  $('heure').innerHTML = hm(d);
+  $('salut').innerHTML = salutation(d.getHours()) + ', <b>' + PRENOM + '</b>';
+  $('date').innerHTML = maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] + ' ' + d.getFullYear();
+  majProchain();
+  var veille = Date.now() - DERNIER_TOUCHER > VEILLE_APRES && $('regl').style.display !== 'block';
+  if (veille) majAmb(d, h >= 22.5 || h < 6.5);
+  $('amb').style.display = veille ? 'block' : 'none';
+}
+function sortirAmb() { DERNIER_TOUCHER = Date.now(); tic(); }
+function toucher() { DERNIER_TOUCHER = Date.now(); }
+
+/* ---------- Météo ---------- */
+var CODES = {
+  0: ['☀️', 'Ensoleillé'], 1: ['🌤', 'Plutôt dégagé'], 2: ['⛅️', 'Nuageux'], 3: ['☁️', 'Couvert'],
+  45: ['🌫', 'Brouillard'], 48: ['🌫', 'Brouillard givrant'],
+  51: ['🌦', 'Bruine'], 53: ['🌦', 'Bruine'], 55: ['🌧', 'Bruine forte'], 56: ['🌧', 'Bruine verglaçante'], 57: ['🌧', 'Bruine verglaçante'],
+  61: ['🌦', 'Pluie faible'], 63: ['🌧', 'Pluie'], 65: ['🌧', 'Forte pluie'], 66: ['🌧', 'Pluie verglaçante'], 67: ['🌧', 'Pluie verglaçante'],
+  71: ['🌨', 'Neige faible'], 73: ['🌨', 'Neige'], 75: ['❄️', 'Forte neige'], 77: ['🌨', 'Grains de neige'],
+  80: ['🌦', 'Averses'], 81: ['🌧', 'Averses'], 82: ['⛈', 'Fortes averses'], 85: ['🌨', 'Averses de neige'], 86: ['❄️', 'Averses de neige'],
+  95: ['⛈', 'Orage'], 96: ['⛈', 'Orage et grêle'], 99: ['⛈', 'Orage et grêle']
+};
+function code(c, jour) {
+  var v = CODES[c] || ['☁️', ''];
+  if (!jour && (c === 0 || c === 1)) return ['🌙', c === 0 ? 'Nuit claire' : 'Peu nuageux'];
+  return v;
+}
+function arcSoleil(lever, coucher) {
+  var W = 260, H = 70, now = Date.now() / 1000, t = (now - lever) / (coucher - lever);
+  var x0 = 8, y0 = 62, cx = W / 2, cy = -30, x1 = W - 8, y1 = 62;
+  var svg = '<svg width="100%" height="70" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    '<path d="M' + x0 + ' ' + y0 + ' Q' + cx + ' ' + cy + ' ' + x1 + ' ' + y1 + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="4 5"/>';
+  if (t > 0 && t < 1) {
+    var tt = Math.max(0.02, Math.min(0.98, t));
+    var px = (1 - tt) * (1 - tt) * x0 + 2 * (1 - tt) * tt * cx + tt * tt * x1;
+    var py = (1 - tt) * (1 - tt) * y0 + 2 * (1 - tt) * tt * cy + tt * tt * y1;
+    var mx = (1 - tt) * x0 + tt * cx, my = (1 - tt) * y0 + tt * cy;
+    svg += '<path d="M' + x0 + ' ' + y0 + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + '" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="12" fill="rgba(255,179,71,.25)"/>' +
+      '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="7" fill="#ffb347"/>';
+  } else {
+    svg += '<circle cx="' + (W / 2) + '" cy="40" r="6" fill="#c9d2ff" opacity=".8"/>';
+  }
+  return svg + '</svg>';
+}
+function afficherMeteo(m) {
+  if (!m || m.erreur) { $('nowD').innerHTML = '<span class="err">' + esc(m ? m.erreur : 'Météo indisponible') + '</span>'; return; }
+  var a = m.actuel, c = code(a.code, a.jour), i, html = '', j0 = m.jours[0];
+  $('nowIco').innerHTML = c[0];
+  $('nowT').innerHTML = Math.round(a.temp) + '°';
+  $('nowMm').innerHTML = j0 ? '&nbsp;' + Math.round(j0.max) + '° / ' + Math.round(j0.min) + '°' : '';
+  $('nowD').innerHTML = esc(c[1]) + ' · ' + esc((DONNEES && DONNEES.ville) || '');
+  for (i = 1; i < m.jours.length && i < 4; i++) {
+    var j = m.jours[i], d = new Date(j.t * 1000), cj = code(j.code, true);
+    html += '<div class="jr"><span class="i">' + cj[0] + '</span><div class="f1"><div class="n">' + (i === 1 ? 'Demain' : maj1(JOURS[d.getDay()])) +
+      '</div><div class="d">' + esc(cj[1]) + '</div></div>' + (j.pluie ? '<span class="pl">💧' + j.pluie + '%</span>' : '') +
+      '<div class="tp">' + Math.round(j.max) + '° <span>/ ' + Math.round(j.min) + '°</span></div></div>';
+  }
+  $('jours').innerHTML = html;
+  if (j0) {
+    $('arc').innerHTML = arcSoleil(j0.lever, j0.coucher);
+    $('lev').innerHTML = 'Lever <b>' + hm(new Date(j0.lever * 1000)) + '</b>';
+    $('cou').innerHTML = 'Coucher <b>' + hm(new Date(j0.coucher * 1000)) + '</b>';
+  }
+  $('stats').innerHTML =
+    '<div class="st" style="border-color:#ff4d6d"><b>' + Math.round(a.ressenti) + '°</b><span>Ressenti</span></div>' +
+    '<div class="st" style="border-color:#ffb347"><b>' + (j0 && j0.pluie != null ? j0.pluie : 0) + '%</b><span>Pluie aujourd\'hui</span></div>' +
+    '<div class="st" style="border-color:#4cc3ff"><b>' + (a.humidite != null ? Math.round(a.humidite) : '–') + '%</b><span>Humidité</span></div>' +
+    '<div class="st" style="border-color:#a78bfa"><b>' + Math.round(a.vent) + ' <small style="font-size:14px">km/h</small></b><span>Vent</span></div>';
+}
+
+/* ---------- Agenda ---------- */
+function afficherAgenda(a) {
+  if (!a || a.erreur) { $('agL').innerHTML = '<div class="err">' + esc(a ? a.erreur : 'Agenda indisponible') + '</div>'; return; }
+  var maintenant = new Date(), html = '', i, n;
+  var evs = a.evenements || [];
+  for (n = 0; n < 7; n++) {
+    var jour = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + n);
+    var cle = cleJour(jour), debut = jour.getTime(), fin = debut + 86400000;
+    var liste = [];
+    for (i = 0; i < evs.length; i++) {
+      var e = evs[i];
+      if (e.j) { if (cle >= e.jd && (cle < e.jf || cle === e.jd)) liste.push(e); }
+      else if (e.s >= debut && e.s < fin) liste.push(e);
+      else if (n === 0 && e.s < debut && e.e > debut) liste.push(e);
+    }
+    liste.sort(function (x, y) { return (x.j ? 0 : x.s) - (y.j ? 0 : y.s); });
+    if (!liste.length && n > 0) continue;
+    var titre = n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : maj1(JOURS[jour.getDay()]) + ' ' + jour.getDate() + ' ' + MC[jour.getMonth()];
+    html += '<div class="jour' + (n === 0 ? ' auj' : '') + '">' + titre + '</div>';
+    if (!liste.length) html += '<div class="vide">Rien de prévu ✨</div>';
+    for (i = 0; i < liste.length; i++) {
+      var ev = liste[i], cls = 'ev', quand;
+      if (ev.j) quand = 'Journée';
+      else {
+        quand = hm(new Date(ev.s)) + (ev.e > ev.s ? ' – ' + hm(new Date(ev.e)) : '');
+        if (ev.e <= maintenant.getTime() && ev.e > ev.s) cls += ' passe';
+        else if (ev.s <= maintenant.getTime() && ev.e > maintenant.getTime()) cls += ' encours';
+      }
+      html += '<div class="' + cls + '"><div class="pt" style="background:' + esc(ev.col || '#888') + '"></div><div class="q">' + quand +
+        '</div><div class="f1"><div class="t">' + esc(ev.t) + '</div>' +
+        (ev.l ? '<div class="l">' + esc(ev.l) + '</div>' : '') + '</div></div>';
+    }
+  }
+  if (a.erreurs && a.erreurs.length) html += '<div class="err">⚠︎ ' + esc(a.erreurs.join(' · ')) + '</div>';
+  $('agL').innerHTML = html;
+}
+
+/* ---------- Rappels & notes ---------- */
+function afficherRappels(r) {
+  $('rapMaj').innerHTML = r && r.maj ? 'iPhone ' + ilYa(r.maj) : '';
+  var lignes = r && r.texte ? r.texte.split(/\r?\n/) : [], html = '', i, li = (r && r.liste) || [];
+  for (i = li.length - 1; i >= 0; i--) {
+    html += '<div class="rap ipad"><i onclick="cocher(\'rappels\',\'' + esc(li[i].id) + '\')"></i><div class="f1">' + esc(li[i].t) + '</div></div>';
+  }
+  for (i = 0; i < lignes.length; i++) {
+    var l = lignes[i].replace(/^\s+|\s+$/g, '');
+    if (!l) continue;
+    var p = l.split('|'), titre = p[0].replace(/\s+$/, ''), quand = (p[1] || '').replace(/^\s+|\s+$/g, '');
+    html += '<div class="rap"><i></i><div class="f1">' + esc(titre) + (quand ? '<small>' + esc(quand) + '</small>' : '') + '</div></div>';
+  }
+  $('rapL').innerHTML = html || '<div class="vide">Touchez + pour ajouter un rappel</div>';
+}
+function afficherNotes(n) {
+  $('notMaj').innerHTML = n && n.maj ? 'iPhone ' + ilYa(n.maj) : '';
+  var li = (n && n.liste) || [], hi = '', k;
+  for (k = li.length - 1; k >= 0; k--) {
+    hi += '<div class="noteI"><div class="f1">' + esc(li[k].t) + '</div><button onclick="cocher(\'notes\',\'' + esc(li[k].id) + '\')">✕</button></div>';
+  }
+  if (!n || !n.texte) { $('notL').innerHTML = hi || '<div class="vide">Touchez + pour ajouter une note</div>'; return; }
+  var lignes = n.texte.split(/\r?\n/), html = '', i;
+  for (i = 0; i < lignes.length; i++) {
+    var l = lignes[i];
+    if (/^#{1,3}\s/.test(l)) html += '<b>' + esc(l.replace(/^#+\s*/, '')) + '</b>';
+    else html += esc(l) + '\n';
+  }
+  $('notL').innerHTML = hi + '<div class="txt">' + html.replace(/\n{3,}/g, '\n\n') + '</div>';
+}
+function ajouter(type) {
+  var t = window.prompt(type === 'notes' ? 'Nouvelle note :' : 'Nouveau rappel :', '');
+  DERNIER_TOUCHER = Date.now();
+  if (!t || !t.replace(/\s/g, '')) return;
+  envoyerListe('a=ajout&type=' + type + '&t=' + encodeURIComponent(t));
+}
+function cocher(type, id) {
+  var ok = window.confirm(type === 'notes' ? 'Supprimer cette note ?' : 'Rappel terminé ?');
+  DERNIER_TOUCHER = Date.now();
+  if (!ok) return;
+  envoyerListe('a=suppr&type=' + type + '&id=' + encodeURIComponent(id));
+}
+function envoyerListe(params) {
+  $('etat').innerHTML = 'Envoi…';
+  jsonp(CFG.u, CFG.k, params, function (d) {
+    if (!d.ok) { $('etat').innerHTML = '<span style="color:#ff8a8a">Erreur : ' + esc(d.erreur) + '</span>'; return; }
+    recu(d);
+  }, function (m) { $('etat').innerHTML = '<span style="color:#ff8a8a">Pas envoyé (' + esc(m) + ')</span>'; });
+}
+
+/* ---------- Lumières Philips Hue ---------- */
+function afficherHue(h) {
+  $('toutBloc').innerHTML = '';
+  if (!h || h.erreur) { $('lumL').innerHTML = '<div class="err">' + esc(h ? h.erreur : 'Hue indisponible') + '</div>'; return; }
+  if (!h.actif) { $('lumL').innerHTML = '<div class="vide">💡 Philips Hue pas encore connecté</div>'; return; }
+  var html = '<div class="grille">', i, allume = 0;
+  for (i = 0; i < h.pieces.length; i++) {
+    var p = h.pieces[i];
+    if (p.on) allume++;
+    html += '<div class="tuile c' + (i % 4) + (p.on ? ' on' : '') + '" id="pc' + i + '"><div class="in">' +
+      '<span class="etq">' + (p.on ? 'ON' : 'OFF') + '</span><span class="sw"><i></i></span>' +
+      '<button class="tg" onclick="hue(' + i + ',\'on\',' + (p.on ? 0 : 1) + ')"><span class="ic">💡</span>' +
+      '<b>' + esc(p.nom) + '</b><em>' + (p.on ? (p.bri != null ? p.bri + ' %' : 'Allumé') : 'Éteint') + '</em></button>' +
+      '<div class="row ctl"><button onclick="hue(' + i + ',\'bri\',-25)">−</button><button onclick="hue(' + i + ',\'bri\',25)">+</button></div>' +
+      '</div></div>';
+  }
+  html += '</div>';
+  if (allume) $('toutBloc').innerHTML = '<button id="toutOff" onclick="hue(-1,\'on\',0)">Tout éteindre</button>';
+  $('lumL').innerHTML = html;
+}
+function hue(idx, quoi, val) {
+  if (ENVOI_HUE || !DONNEES || !DONNEES.hue || !DONNEES.hue.pieces) return;
+  var p = idx >= 0 ? DONNEES.hue.pieces[idx] : null, params = 'a=hue&id=' + (p ? encodeURIComponent(p.id) : 'tout');
+  if (quoi === 'on') params += '&on=' + val;
+  else {
+    var b = p && p.on && p.bri != null ? p.bri : 0;
+    params += '&bri=' + Math.max(1, Math.min(100, b + val));
+  }
+  ENVOI_HUE = true;
+  var el = idx >= 0 ? $('pc' + idx) : null;
+  if (el) el.className += ' attente';
+  jsonp(CFG.u, CFG.k, params, function (d) {
+    ENVOI_HUE = false;
+    if (d.ok && d.hue) { DONNEES.hue = d.hue; afficherHue(d.hue); }
+    else { afficherHue(DONNEES.hue); $('etat').innerHTML = '<span style="color:#ff8a8a">Lumières : ' + esc(d.erreur || 'erreur') + '</span>'; }
+  }, function (m) {
+    ENVOI_HUE = false; afficherHue(DONNEES.hue);
+    $('etat').innerHTML = '<span style="color:#ff8a8a">Lumières : pas de réponse (' + esc(m) + ')</span>';
+  });
+}
+
+/* ---------- Tout afficher ---------- */
+function afficher() {
+  var d = DONNEES;
+  if (!d) return;
+  afficherMeteo(d.meteo);
+  afficherAgenda(d.agenda);
+  afficherRappels(d.rappels);
+  afficherNotes(d.notes);
+  afficherHue(d.hue);
+  majProchain();
+  $('etat').innerHTML = 'Mis à jour à ' + hm(new Date(DERNIER_OK || d.heure)) + ' · ' + esc(d.ville || '');
+}
+
+/* ---------- Démarrage ---------- */
+var DEBUT = Date.now();
+lireReglages();
+try { var c = JSON.parse(localStorage.getItem('ecran_cache') || 'null'); if (c) { DONNEES = c; afficher(); $('etat').innerHTML = 'Données de ' + ilYa(c.heure) + ' — mise à jour…'; } } catch (e) {}
+$('rU').onkeyup = majLien; $('rK').onkeyup = majLien;
+document.addEventListener('touchstart', toucher, true);
+document.addEventListener('mousedown', toucher, true);
+tic();
+setInterval(tic, 5000);
+charger();
+setInterval(charger, 5 * 60000);
+setInterval(function () { if (DONNEES) { afficherAgenda(DONNEES.agenda); if (DONNEES.meteo && DONNEES.meteo.jours && DONNEES.meteo.jours[0]) $('arc').innerHTML = arcSoleil(DONNEES.meteo.jours[0].lever, DONNEES.meteo.jours[0].coucher); } }, 60000);
+setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() < 6 && Date.now() - DEBUT > 3600000) location.reload(); }, 5 * 60000);
+</script>
+</body>
+</html>
