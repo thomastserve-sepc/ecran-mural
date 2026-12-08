@@ -113,12 +113,12 @@ button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer
 
 /* Horloge de veille */
 #amb{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;z-index:8;display:none}
-#ambBox{position:absolute;left:0;right:0;top:50%;margin-top:-170px;text-align:center;-webkit-transition:-webkit-transform 2s;transition:transform 2s}
-#ambH{font-size:230px;font-weight:100;letter-spacing:-10px;line-height:1;color:#fff}
-#ambD{font-size:30px;font-weight:300;color:rgba(255,255,255,.75);margin-top:6px}
-#ambM{font-size:26px;font-weight:300;color:rgba(255,255,255,.75);margin-top:22px}
-#ambE{font-size:20px;color:#9cc4ff;margin-top:14px}
-#amb.nuit #ambBox{opacity:.42}
+#ambBox{position:absolute;left:0;right:0;top:50%;margin-top:-215px;text-align:center;-webkit-transition:-webkit-transform 2s;transition:transform 2s}
+#ambH{font-size:340px;font-weight:200;letter-spacing:-16px;line-height:1;color:#f7e6ea;white-space:nowrap}
+#ambD{display:inline;font-size:28px;font-weight:300;color:rgba(255,255,255,.6)}
+#ambM{display:inline;font-size:28px;font-weight:300;color:rgba(255,255,255,.6);margin-left:22px}
+#ambE{display:none}
+#amb.nuit #ambBox{opacity:.45}
 #amb.nuit #ambE{display:none}
 
 /* Réglages */
@@ -331,7 +331,7 @@ function majAmb(d, nuit) {
   $('ambM').innerHTML = m ? code(m.code, m.jour)[0] + '&nbsp; ' + Math.round(m.temp) + '° &nbsp;·&nbsp; ' + esc(DONNEES.ville || '') : '';
   var p = prochainEvenement();
   $('ambE').innerHTML = p ? (p.s <= Date.now() ? 'En cours : ' : hm(new Date(p.s)) + ' · ') + esc(p.t) : '';
-  var mi = d.getMinutes(), dx = ((mi * 37) % 81) - 40, dy = ((mi * 53) % 61) - 30;
+  var mi = d.getMinutes(), dx = ((mi * 37) % 41) - 20, dy = ((mi * 53) % 31) - 15;
   var tr = 'translate(' + dx + 'px,' + dy + 'px)';
   $('ambBox').style.webkitTransform = tr; $('ambBox').style.transform = tr;
   $('amb').className = nuit ? 'nuit' : '';
