@@ -185,8 +185,12 @@ svg{display:block}
 
 /* horloge de veille */
 #amb{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;z-index:8;display:none}
-#ambBox{position:absolute;top:0;left:0;right:0;bottom:0;-webkit-transition:-webkit-transform 2s;transition:transform 2s}
-#ambBox svg{width:100%;height:100%}
+#ambBox{position:absolute;left:50%;top:50%;width:1024px;height:768px;margin:-384px 0 0 -512px}
+.dt{position:absolute;border-radius:50%;background:#fff;opacity:.07}
+.dt.on{opacity:1;box-shadow:0 0 9px 2px rgba(255,255,255,.4)}
+.dt.sec{opacity:.12}
+.dt.sec.on{opacity:1}
+#ledTxt{position:absolute;left:0;right:0;text-align:center;font-size:26px;font-weight:300;color:rgba(255,255,255,.55)}
 #amb.nuit #ambBox{opacity:.5}
 /* réglages */
 #regl{position:absolute;top:0;left:0;right:0;bottom:0;background:#121114;z-index:9;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:34px 44px}
@@ -450,39 +454,36 @@ var FONT = { '0': ['01110','10001','10011','10101','11001','10001','01110'], '1'
   '6': ['00110','01000','10000','11110','10001','10001','01110'], '7': ['11111','00001','00010','00100','01000','01000','01000'],
   '8': ['01110','10001','10001','01110','10001','10001','01110'], '9': ['01110','10001','10001','01111','00001','00010','01100'] };
 var LED_MIN = '';
-function point(x, y, r, on) {
-  return on ? '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 1.45) + '" fill="#fff" opacity=".22"/><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff"/>'
-    : '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" opacity=".06"/>';
+function point(x, y, r, on, id, cls) {
+  return '<i' + (id ? ' id="' + id + '"' : '') + ' class="dt' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" style="left:' + Math.round(x - r) + 'px;top:' + Math.round(y - r) + 'px;width:' + Math.round(2 * r) + 'px;height:' + Math.round(2 * r) + 'px"></i>';
 }
 function horlogeLED(d) {
-  var cx = 512, cy = 384, s = '<svg viewBox="0 0 1024 768" preserveAspectRatio="xMidYMid meet">', i, a, x, y;
-  for (i = 0; i < 12; i++) { a = i * Math.PI / 6 - Math.PI / 2; s += point((cx + 372 * Math.cos(a)).toFixed(1), (cy + 372 * Math.sin(a)).toFixed(1), 7, true); }
-  for (i = 0; i < 60; i++) { a = i * Math.PI / 30 - Math.PI / 2; x = (cx + 342 * Math.cos(a)).toFixed(1); y = (cy + 342 * Math.sin(a)).toFixed(1);
-    s += '<circle id="sh' + i + '" cx="' + x + '" cy="' + y + '" r="9" fill="#fff" opacity="0"/><circle id="sc' + i + '" cx="' + x + '" cy="' + y + '" r="4.5" fill="#fff" opacity=".1"/>'; }
+  var cx = 512, cy = 384, s = '', i, a, x, y;
+  for (i = 0; i < 12; i++) { a = i * Math.PI / 6 - Math.PI / 2; s += point(cx + 372 * Math.cos(a), cy + 372 * Math.sin(a), 7, true); }
+  for (i = 0; i < 60; i++) { a = i * Math.PI / 30 - Math.PI / 2; s += point(cx + 342 * Math.cos(a), cy + 342 * Math.sin(a), 4.5, false, 'sc' + i, 'sec'); }
   var txt = deux(d.getHours()) + ':' + deux(d.getMinutes()), p = 22, r = 7.5, w = 0, k, l, c;
   for (k = 0; k < txt.length; k++) w += (txt.charAt(k) === ':' ? 2 : 6) * p;
   w -= p; x = cx - w / 2 + p / 2; var y0 = cy - 3 * p - 24;
   for (k = 0; k < txt.length; k++) {
     c = txt.charAt(k);
-    if (c === ':') { s += point(x.toFixed(1), (y0 + 2 * p).toFixed(1), r, true) + point(x.toFixed(1), (y0 + 4 * p).toFixed(1), r, true); x += 2 * p; continue; }
-    for (l = 0; l < 7; l++) for (i = 0; i < 5; i++) s += point((x + i * p).toFixed(1), (y0 + l * p).toFixed(1), r, FONT[c][l].charAt(i) === '1');
+    if (c === ':') { s += point(x, y0 + 2 * p, r, true) + point(x, y0 + 4 * p, r, true); x += 2 * p; continue; }
+    for (l = 0; l < 7; l++) for (i = 0; i < 5; i++) s += point(x + i * p, y0 + l * p, r, FONT[c][l].charAt(i) === '1');
     x += 6 * p;
   }
   var m = DONNEES && DONNEES.meteo && DONNEES.meteo.actuel;
-  s += '<text x="512" y="' + (y0 + 7 * p + 46) + '" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="26" font-family="-apple-system,Helvetica,Arial" font-weight="300">' +
-    esc(maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]) + (m ? ' · ' + Math.round(m.temp) + '°' : '') + '</text>';
-  return s + '</svg>';
+  s += '<div id="ledTxt" style="top:' + (y0 + 7 * p + 18) + 'px">' + esc(maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]) + (m ? ' · ' + Math.round(m.temp) + '°' : '') + '</div>';
+  return s;
 }
 function secondesLED() {
   if ($('amb').style.display !== 'block') return;
-  var sec = new Date().getSeconds(), i, a, b;
-  for (i = 0; i < 60; i++) { a = $('sc' + i); b = $('sh' + i); if (!a) return; a.setAttribute('opacity', i <= sec ? '1' : '.1'); b.setAttribute('opacity', i <= sec ? '.18' : '0'); }
+  var sec = new Date().getSeconds(), i, a;
+  for (i = 0; i < 60; i++) { a = $('sc' + i); if (!a) return; a.className = i <= sec ? 'dt sec on' : 'dt sec'; }
 }
 setInterval(secondesLED, 1000);
 function majAmb(d, nuit) {
   var cle = hm(d) + (DONNEES && DONNEES.meteo && DONNEES.meteo.actuel ? DONNEES.meteo.actuel.temp : '');
   if (cle !== LED_MIN || !$('sc0')) { LED_MIN = cle; $('ambBox').innerHTML = horlogeLED(d); }
-  var mi = d.getMinutes(), dx = ((mi * 37) % 21) - 10, dy = ((mi * 53) % 17) - 8, tr = 'translate(' + dx + 'px,' + dy + 'px)';
+  var mi = d.getMinutes(), dx = ((mi * 37) % 21) - 10, dy = ((mi * 53) % 17) - 8, k = Math.min(window.innerWidth / 1024, window.innerHeight / 768), tr = 'translate(' + dx + 'px,' + dy + 'px) scale(' + k.toFixed(3) + ')';
   $('ambBox').style.webkitTransform = tr; $('ambBox').style.transform = tr;
   $('amb').className = nuit ? 'nuit' : '';
 }
