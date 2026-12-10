@@ -202,6 +202,21 @@ svg{display:block}
 #regl .bts .gris{background:#2a292f}
 #reglMsg{font-size:16px;margin-top:10px;min-height:22px}
 #lien{font-size:13px;color:rgba(255,255,255,.55);word-break:break-all;margin-top:10px;-webkit-user-select:text}
+.src.opt{top:10px;right:10px;padding:7px 10px;font-size:11px;letter-spacing:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px}
+.lp.on{background:-webkit-linear-gradient(top left,#7a3a12,#2b1a12 75%);background:linear-gradient(to bottom right,#7a3a12,#2b1a12 75%)}
+.lp .h2{font-size:22px}.lp .pc{font-size:34px;font-weight:300;color:#ffb26b}
+.gpwr{width:64px;height:64px;border-radius:32px;background:rgba(255,255,255,.12);font-size:28px;line-height:64px;text-align:center}
+.lp.on .gpwr{background:#ff8a3d;box-shadow:0 0 20px rgba(255,138,61,.6)}
+.lb2{font-size:12px;color:rgba(255,255,255,.55);margin-top:14px;font-weight:600}
+.slide.grand{height:44px}.slide.grand .tr,.slide.grand .fill{top:14px;height:16px;border-radius:8px}.slide.grand .knob{top:7px;width:30px;height:30px;margin-left:-15px;border-radius:15px}
+.pas{width:20%;padding:5px 6px}
+.pas button{display:block;width:100%;height:76px;border-radius:16px;background:rgba(255,255,255,.07);font-size:12px;font-weight:700;color:#fff}
+.pas i{display:block;width:30px;height:30px;border-radius:15px;margin:0 auto 7px;box-shadow:0 0 12px rgba(255,255,255,.25)}
+.amp{padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.amp b{display:block;font-size:15px}.amp small{font-size:12px;color:rgba(255,255,255,.5)}
+.amp button{width:44px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);font-size:20px;margin-left:8px;color:#fff}
+.amp .ap.on{background:#ff8a3d}
+#lp.att{opacity:.55}
 </style>
 </head>
 <body>
@@ -510,13 +525,13 @@ function lumieres() {
 }
 function tuileLum(l, k) {
   var h = (l.on ? '<div class="glow"></div>' : '') +
-    '<div class="tt row mid" style="position:relative"><div class="ico">' + svg('ampoule', l.on ? '#ffb26b' : '#fff') + '</div><div class="f1">Lumière<b>' + esc(l.nom) + '</b></div></div>' +
-    '<span class="src">' + l.src + '</span>';
+    '<div class="tt row mid" style="position:relative"' + (l.src === 'Hue' ? ' onclick="ouvrirLampe(' + k + ')"' : '') + '><div class="ico">' + svg('ampoule', l.on ? '#ffb26b' : '#fff') + '</div><div class="f1">Lumière<b>' + esc(l.nom) + '</b></div></div>' +
+    (l.src === 'Hue' ? '<span class="src opt" onclick="ouvrirLampe(' + k + ')">Réglages ›</span>' : '<span class="src">' + l.src + '</span>');
   if (l.on) {
     var b = l.bri != null ? l.bri : 100;
     h += '<div class="lb" style="position:relative">Luminosité <b>' + b + '%</b></div><div class="slide" onclick="glisser(event,this,' + k + ')"><div class="tr"></div><div class="fill" style="width:' + b + '%"></div><div class="knob" style="left:' + b + '%"></div></div>';
   } else h += '<div class="etat">Éteinte</div>';
-  return h + '<div class="lctl row"><button onclick="lumiere(' + k + ',\'bri\',-20)">−</button><button onclick="lumiere(' + k + ',\'bri\',20)">+</button></div>' +
+  return h + '<div class="lctl row"><button onclick="lumiere(' + k + ',\'bri\',-20)">−</button><button onclick="lumiere(' + k + ',\'bri\',20)">+</button>' + '</div>' +
     '<button class="pwr" onclick="lumiere(' + k + ',\'on\',' + (l.on ? 0 : 1) + ')">⏻</button>';
 }
 function tuileConnecter(nom, txt) {
@@ -883,6 +898,66 @@ function envoyerListe(params) {
 }
 
 
+
+/* ---------- Réglages d'une pièce Hue ---------- */
+var BLANCS = [['Bougie', 500, '#ffb45a'], ['Chaud', 400, '#ffcf8a'], ['Doux', 320, '#ffe2b8'], ['Neutre', 250, '#fff1de'], ['Froid', 153, '#dfeaff']];
+var COULEURS = [['Rouge', .675, .322, '#ff3b30'], ['Orange', .58, .39, '#ff8a1e'], ['Jaune', .47, .47, '#ffd60a'], ['Vert', .17, .7, '#34c759'],
+  ['Turquoise', .16, .33, '#30d5c8'], ['Bleu', .153, .048, '#2f6bff'], ['Violet', .25, .1, '#9b5cff'], ['Rose', .42, .2, '#ff4fa3']];
+function pieceHue(id) {
+  var p = DONNEES && DONNEES.hue && DONNEES.hue.pieces, i;
+  if (p) for (i = 0; i < p.length; i++) if (p[i].id === id) return p[i];
+  return null;
+}
+function ouvrirLampe(k) { var l = lumieres()[k]; if (l && l.src === 'Hue') ouvrir('lampe', l.id); }
+function hueCmd(params) { if (!ENVOI_HUE) envoyerHue('a=hue&' + params, 'lp'); }
+function glisserP(ev, el, id, t) {
+  var r = el.getBoundingClientRect(), x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+  hueCmd('t=' + t + '&id=' + id + '&bri=' + Math.max(1, Math.min(100, Math.round(x / r.width * 100))));
+}
+function barre(b, id, t) {
+  return '<div class="slide grand" onclick="glisserP(event,this,\'' + id + '\',\'' + t + '\')"><div class="tr"></div><div class="fill" style="width:' + b + '%"></div><div class="knob" style="left:' + b + '%"></div></div>';
+}
+VUES.lampe = function (id) {
+  var p = pieceHue(id), h = '', i, b;
+  if (!p) return { titre: '<b>Lumière</b>', html: '<div class="vcarte vide">Pièce introuvable.</div>' };
+  b = p.bri != null ? p.bri : 100;
+  var q = 'id=' + p.id + '&t=grouped_light';
+  h += '<div class="vcarte lp' + (p.on ? ' on' : '') + '" id="lp"><div class="row mid"><div class="f1"><div class="h2">' + esc(p.nom) + '</div><div class="pc">' + (p.on ? b + ' %' : 'Éteinte') + '</div></div>' +
+    '<button class="gpwr" onclick="hueCmd(\'' + q + '&on=' + (p.on ? 0 : 1) + '\')">⏻</button></div>' +
+    '<div class="lb2">Luminosité — touchez la barre</div>' + barre(p.on ? b : 0, p.id, 'grouped_light') +
+    '<div class="row wrap" style="margin:10px -4px 0">';
+  var n = [10, 25, 50, 75, 100];
+  for (i = 0; i < n.length; i++) h += '<div class="scb" style="width:20%"><button onclick="hueCmd(\'' + q + '&bri=' + n[i] + '\')">' + n[i] + ' %</button></div>';
+  h += '</div></div>';
+  if (p.blanc) {
+    h += '<div class="vcarte"><div class="h2">Blanc</div><div class="row wrap" style="margin:8px -6px 0">';
+    for (i = 0; i < BLANCS.length; i++) h += '<div class="pas"><button onclick="hueCmd(\'' + q + '&mk=' + BLANCS[i][1] + '\')"><i style="background:' + BLANCS[i][2] + '"></i>' + BLANCS[i][0] + '</button></div>';
+    h += '</div></div>';
+  }
+  if (p.coul) {
+    h += '<div class="vcarte"><div class="h2">Couleurs</div><div class="row wrap" style="margin:8px -6px 0">';
+    for (i = 0; i < COULEURS.length; i++) h += '<div class="pas" style="width:25%"><button onclick="hueCmd(\'' + q + '&x=' + COULEURS[i][1] + '&y=' + COULEURS[i][2] + '\')"><i style="background:' + COULEURS[i][3] + '"></i>' + COULEURS[i][0] + '</button></div>';
+    h += '</div></div>';
+  }
+  if (p.scenes && p.scenes.length) {
+    h += '<div class="vcarte"><div class="h2">Scènes Hue</div><div class="row wrap" style="margin:8px -4px 0">';
+    for (i = 0; i < p.scenes.length; i++) h += '<div class="scb" style="width:25%"><button onclick="hueCmd(\'scene=' + p.scenes[i].id + '\')">' + esc(p.scenes[i].nom) + '</button></div>';
+    h += '</div></div>';
+  }
+  if (p.lampes && p.lampes.length) {
+    h += '<div class="vcarte"><div class="h2">Ampoules<small>' + p.lampes.length + '</small></div>';
+    for (i = 0; i < p.lampes.length; i++) {
+      var l = p.lampes[i], lb = l.bri != null ? l.bri : 100, ql = 'id=' + l.id + '&t=light';
+      h += '<div class="amp row mid"><div class="f1"><b>' + esc(l.nom) + '</b><small>' + (l.on ? lb + ' %' : 'Éteinte') + '</small></div>' +
+        '<button onclick="hueCmd(\'' + ql + '&bri=' + Math.max(1, (l.on ? lb : 0) - 20) + '\')">−</button>' +
+        '<button onclick="hueCmd(\'' + ql + '&bri=' + Math.min(100, (l.on ? lb : 0) + 20) + '\')">+</button>' +
+        '<button class="ap' + (l.on ? ' on' : '') + '" onclick="hueCmd(\'' + ql + '&on=' + (l.on ? 0 : 1) + '\')">⏻</button></div>';
+    }
+    h += '</div>';
+  }
+  return { titre: '<b>' + esc(p.nom) + '</b> · réglages', html: '<div style="max-width:820px;margin:0 auto">' + h + '</div>' };
+};
+COURT.lampe = 'Lumière';
 
 /* ---------- Tout afficher ---------- */
 function afficher() {
