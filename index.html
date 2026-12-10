@@ -185,11 +185,9 @@ svg{display:block}
 
 /* horloge de veille */
 #amb{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;z-index:8;display:none}
-#ambBox{position:absolute;left:0;right:0;top:50%;margin-top:-215px;text-align:center;-webkit-transition:-webkit-transform 2s;transition:transform 2s}
-#ambH{font-size:340px;font-weight:200;letter-spacing:-16px;line-height:1;color:#ffe2cc;white-space:nowrap}
-#ambD,#ambM{display:inline;font-size:28px;font-weight:300;color:rgba(255,255,255,.6)}
-#ambM{margin-left:22px}
-#amb.nuit #ambBox{opacity:.45}
+#ambBox{position:absolute;top:0;left:0;right:0;bottom:0;-webkit-transition:-webkit-transform 2s;transition:transform 2s}
+#ambBox svg{width:100%;height:100%}
+#amb.nuit #ambBox{opacity:.5}
 /* réglages */
 #regl{position:absolute;top:0;left:0;right:0;bottom:0;background:#121114;z-index:9;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:34px 44px}
 #regl h1{font-size:30px;font-weight:300;margin-bottom:20px}
@@ -218,7 +216,7 @@ svg{display:block}
 
 <div id="vue"><div id="vTete" class="row"><button id="vRetour" onclick="retour()">‹ Accueil</button><div id="vTitre" class="f1"></div></div><div id="vCorps"></div></div>
 <div id="alerte" onclick="this.style.display='none'">⏰ Minuteur terminé<br><span style="font-size:24px;font-weight:500">Touchez pour fermer</span></div>
-<div id="amb" onclick="sortirAmb()"><div id="ambBox"><div id="ambH">--:--</div><div id="ambD"></div><div id="ambM"></div></div></div>
+<div id="amb" onclick="sortirAmb()"><div id="ambBox"></div></div>
 
 <div id="regl">
   <h1>Réglages de l'écran mural</h1>
@@ -445,12 +443,46 @@ function semaine(d) {
   var a = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
   return Math.ceil(((t - a) / 86400000 + 1) / 7);
 }
-function majAmb(d, nuit) {
-  $('ambH').innerHTML = hm(d);
-  $('ambD').innerHTML = maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+/* Horloge LED (points lumineux blancs) */
+var FONT = { '0': ['01110','10001','10011','10101','11001','10001','01110'], '1': ['00100','01100','00100','00100','00100','00100','01110'],
+  '2': ['01110','10001','00001','00010','00100','01000','11111'], '3': ['11110','00001','00001','01110','00001','00001','11110'],
+  '4': ['00010','00110','01010','10010','11111','00010','00010'], '5': ['11111','10000','11110','00001','00001','10001','01110'],
+  '6': ['00110','01000','10000','11110','10001','10001','01110'], '7': ['11111','00001','00010','00100','01000','01000','01000'],
+  '8': ['01110','10001','10001','01110','10001','10001','01110'], '9': ['01110','10001','10001','01111','00001','00010','01100'] };
+var LED_MIN = '';
+function point(x, y, r, on) {
+  return on ? '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 1.45) + '" fill="#fff" opacity=".22"/><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff"/>'
+    : '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" opacity=".06"/>';
+}
+function horlogeLED(d) {
+  var cx = 512, cy = 384, s = '<svg viewBox="0 0 1024 768" preserveAspectRatio="xMidYMid meet">', i, a, x, y;
+  for (i = 0; i < 12; i++) { a = i * Math.PI / 6 - Math.PI / 2; s += point((cx + 372 * Math.cos(a)).toFixed(1), (cy + 372 * Math.sin(a)).toFixed(1), 7, true); }
+  for (i = 0; i < 60; i++) { a = i * Math.PI / 30 - Math.PI / 2; x = (cx + 342 * Math.cos(a)).toFixed(1); y = (cy + 342 * Math.sin(a)).toFixed(1);
+    s += '<circle id="sh' + i + '" cx="' + x + '" cy="' + y + '" r="9" fill="#fff" opacity="0"/><circle id="sc' + i + '" cx="' + x + '" cy="' + y + '" r="4.5" fill="#fff" opacity=".1"/>'; }
+  var txt = deux(d.getHours()) + ':' + deux(d.getMinutes()), p = 22, r = 7.5, w = 0, k, l, c;
+  for (k = 0; k < txt.length; k++) w += (txt.charAt(k) === ':' ? 2 : 6) * p;
+  w -= p; x = cx - w / 2 + p / 2; var y0 = cy - 3 * p - 24;
+  for (k = 0; k < txt.length; k++) {
+    c = txt.charAt(k);
+    if (c === ':') { s += point(x.toFixed(1), (y0 + 2 * p).toFixed(1), r, true) + point(x.toFixed(1), (y0 + 4 * p).toFixed(1), r, true); x += 2 * p; continue; }
+    for (l = 0; l < 7; l++) for (i = 0; i < 5; i++) s += point((x + i * p).toFixed(1), (y0 + l * p).toFixed(1), r, FONT[c][l].charAt(i) === '1');
+    x += 6 * p;
+  }
   var m = DONNEES && DONNEES.meteo && DONNEES.meteo.actuel;
-  $('ambM').innerHTML = m ? Math.round(m.temp) + '° &nbsp;·&nbsp; ' + esc(DONNEES.ville || '') : '';
-  var mi = d.getMinutes(), dx = ((mi * 37) % 41) - 20, dy = ((mi * 53) % 31) - 15, tr = 'translate(' + dx + 'px,' + dy + 'px)';
+  s += '<text x="512" y="' + (y0 + 7 * p + 46) + '" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="26" font-family="-apple-system,Helvetica,Arial" font-weight="300">' +
+    esc(maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]) + (m ? ' · ' + Math.round(m.temp) + '°' : '') + '</text>';
+  return s + '</svg>';
+}
+function secondesLED() {
+  if ($('amb').style.display !== 'block') return;
+  var sec = new Date().getSeconds(), i, a, b;
+  for (i = 0; i < 60; i++) { a = $('sc' + i); b = $('sh' + i); if (!a) return; a.setAttribute('opacity', i <= sec ? '1' : '.1'); b.setAttribute('opacity', i <= sec ? '.18' : '0'); }
+}
+setInterval(secondesLED, 1000);
+function majAmb(d, nuit) {
+  var cle = hm(d) + (DONNEES && DONNEES.meteo && DONNEES.meteo.actuel ? DONNEES.meteo.actuel.temp : '');
+  if (cle !== LED_MIN || !$('sc0')) { LED_MIN = cle; $('ambBox').innerHTML = horlogeLED(d); }
+  var mi = d.getMinutes(), dx = ((mi * 37) % 21) - 10, dy = ((mi * 53) % 17) - 8, tr = 'translate(' + dx + 'px,' + dy + 'px)';
   $('ambBox').style.webkitTransform = tr; $('ambBox').style.transform = tr;
   $('amb').className = nuit ? 'nuit' : '';
 }
@@ -463,6 +495,7 @@ function tic() {
   var veille = Date.now() - DERNIER_TOUCHER > VEILLE_APRES && $('regl').style.display !== 'block' && !MINU.fin;
   if (veille) { majAmb(d, h >= 22.5 || h < 6.5); if (PILE.length) fermerVues(); }
   $('amb').style.display = veille ? 'block' : 'none';
+  if (veille) secondesLED();
 }
 function sortirAmb() { DERNIER_TOUCHER = Date.now(); tic(); }
 function toucher() { DERNIER_TOUCHER = Date.now(); }
