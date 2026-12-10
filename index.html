@@ -9,163 +9,330 @@
 <title>Écran mural</title>
 <style>
 *{box-sizing:border-box;-webkit-box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#15171c;color:#f2f4f8;
-  font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;
+html,body{height:100%;overflow:hidden;background:#07081a;color:#f5f6ff;
+  font-family:-apple-system,"Helvetica Neue",Helvetica,Inter,Arial,sans-serif;-webkit-text-size-adjust:100%;
   -webkit-user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0)}
 button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer;outline:none}
+svg{display:block}
 .row{display:-webkit-box;display:-webkit-flex;display:flex}
 .col{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 .f1{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;min-height:0}
 .mid{-webkit-box-align:center;-webkit-align-items:center;align-items:center}
 
-#app{position:absolute;top:0;left:0;right:0;bottom:0;padding:16px 14px 8px;
-  background:-webkit-linear-gradient(top left,#1d2027,#121418);background:linear-gradient(to bottom right,#1d2027,#121418)}
-#corps{margin:0 -6px}
-.carte{background:-webkit-linear-gradient(top left,#2c2f38,#23262d);background:linear-gradient(to bottom right,#2c2f38,#23262d);
-  border-radius:26px;margin:0 6px 12px;padding:16px 18px;overflow:hidden;position:relative;
-  box-shadow:0 12px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.05)}
-.carte h2{font-size:17px;font-weight:600;color:#fff;margin-bottom:12px;height:24px;line-height:24px}
-.carte h2 em{font-style:normal;color:#ff9f43}
-.carte h2 small{float:right;font-size:12px;font-weight:400;color:rgba(255,255,255,.4)}
-.plus{float:right;width:30px;height:30px;margin:-3px -4px 0 10px;border-radius:15px;font-size:22px;font-weight:300;line-height:28px;color:#fff;
-  background:-webkit-linear-gradient(top left,#4cc3ff,#1f7cff);background:linear-gradient(to bottom right,#4cc3ff,#1f7cff);box-shadow:0 6px 14px rgba(31,124,255,.45)}
-.creux{background:rgba(0,0,0,.18);border-radius:20px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.03)}
-.defile{overflow-y:auto;-webkit-overflow-scrolling:touch;height:100%;padding-bottom:28px}
-.vide{color:rgba(255,255,255,.4);font-size:15px;padding:6px 0}
-.err{color:#ff8a8a;font-size:14px;padding:4px 0}
+/* ===== Fond aurore ===== */
+#fond{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;
+  background:-webkit-linear-gradient(top left,#0b0d24,#05060f);background:linear-gradient(to bottom right,#0b0d24,#05060f)}
+.blob{position:absolute;border-radius:50%}
+#b1{width:900px;height:900px;left:-380px;top:-420px;background:-webkit-radial-gradient(center,circle closest-side,rgba(124,92,255,.55),rgba(124,92,255,0));background:radial-gradient(circle closest-side,rgba(124,92,255,.55),rgba(124,92,255,0))}
+#b2{width:800px;height:800px;right:-330px;top:-260px;background:-webkit-radial-gradient(center,circle closest-side,rgba(255,92,160,.38),rgba(255,92,160,0));background:radial-gradient(circle closest-side,rgba(255,92,160,.38),rgba(255,92,160,0))}
+#b3{width:900px;height:900px;left:120px;bottom:-560px;background:-webkit-radial-gradient(center,circle closest-side,rgba(34,211,238,.32),rgba(34,211,238,0));background:radial-gradient(circle closest-side,rgba(34,211,238,.32),rgba(34,211,238,0))}
 
-/* Horloge */
-#horl{padding:18px 22px 16px}
-#salut{font-size:16px;color:rgba(255,255,255,.55)}
-#salut b{color:#ff9f43;font-weight:600}
-#heure{font-size:96px;font-weight:200;letter-spacing:-4px;line-height:1;margin:4px 0 2px}
-#date{font-size:18px;color:rgba(255,255,255,.75)}
-#prochain{margin-top:12px;font-size:14px;color:rgba(255,255,255,.6);padding:9px 12px}
-#prochain b{color:#4cc3ff;font-weight:600}
+#app{position:absolute;top:0;left:0;right:0;bottom:0;padding:16px 15px 6px}
+#haut{height:262px;margin:0 -7px}
+#bas{margin:0 -7px}
 
-/* Agenda */
-.jour{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.45);margin:14px 0 8px}
+/* ===== Cartes verre ===== */
+.carte{position:relative;overflow:hidden;border-radius:28px;margin:0 7px 14px;padding:18px 20px;
+  background:-webkit-linear-gradient(top,rgba(255,255,255,.11),rgba(255,255,255,.035));background:linear-gradient(to bottom,rgba(255,255,255,.11),rgba(255,255,255,.035));
+  border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 40px rgba(0,0,0,.38)}
+.carte h2{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.55);height:22px;line-height:22px;margin-bottom:12px}
+.carte h2 small{float:right;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.4)}
+.plus{float:right;width:30px;height:30px;margin:-4px -6px 0 10px;border-radius:15px;font-size:22px;font-weight:300;line-height:28px;color:#fff;
+  background:-webkit-linear-gradient(top left,#8f7bff,#ff5ca8);background:linear-gradient(to bottom right,#8f7bff,#ff5ca8);box-shadow:0 6px 16px rgba(255,92,168,.45)}
+.defile{overflow-y:auto;-webkit-overflow-scrolling:touch;height:100%;padding-bottom:30px}
+.vide{color:rgba(255,255,255,.42);font-size:15px;padding:4px 0}
+.err{color:#ff8fa3;font-size:14px;padding:4px 0}
+
+/* ===== Horloge ===== */
+#horl{width:352px;padding:20px 24px}
+#salut{font-size:15px;color:rgba(255,255,255,.6);font-weight:500}
+#salut b{font-weight:700;color:#fff}
+#heure{font-size:108px;font-weight:200;letter-spacing:-5px;line-height:1;margin:6px 0 4px;color:#fff;
+  background:-webkit-linear-gradient(top,#ffffff 30%,#c4b8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#date{font-size:18px;color:rgba(255,255,255,.8);font-weight:400}
+#prochain{position:absolute;left:20px;right:20px;bottom:18px;font-size:14px;color:rgba(255,255,255,.75);padding:10px 14px;border-radius:16px;
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prochain b{color:#7de2ff;font-weight:700}
+
+/* ===== Météo héro ===== */
+#meteo{padding:16px 20px 14px;border:1px solid rgba(255,255,255,.18)}
+#meteo.a-soleil{background:-webkit-linear-gradient(top left,#ffb347,#ff5f6d);background:linear-gradient(to bottom right,#ffb347,#ff5f6d)}
+#meteo.a-nuit{background:-webkit-linear-gradient(top left,#4c3bcf,#1b1450);background:linear-gradient(to bottom right,#4c3bcf,#1b1450)}
+#meteo.a-nuage{background:-webkit-linear-gradient(top left,#6b7cb3,#2c3561);background:linear-gradient(to bottom right,#6b7cb3,#2c3561)}
+#meteo.a-pluie{background:-webkit-linear-gradient(top left,#4a6cf7,#1d2a7a);background:linear-gradient(to bottom right,#4a6cf7,#1d2a7a)}
+#meteo.a-neige{background:-webkit-linear-gradient(top left,#8ec5fc,#4361a8);background:linear-gradient(to bottom right,#8ec5fc,#4361a8)}
+#meteo.a-orage{background:-webkit-linear-gradient(top left,#7b4ae2,#24124d);background:linear-gradient(to bottom right,#7b4ae2,#24124d)}
+#deco1{position:absolute;width:300px;height:300px;border-radius:50%;right:-90px;top:-150px;background:rgba(255,255,255,.09)}
+#deco2{position:absolute;width:200px;height:200px;border-radius:50%;right:150px;bottom:-150px;background:rgba(255,255,255,.06)}
+#hTop{height:146px;position:relative}
+#hIco{width:142px;height:142px;margin:-6px 6px 0 -10px}
+#hT{font-size:86px;font-weight:200;letter-spacing:-4px;line-height:.95}
+#hD{font-size:18px;font-weight:600;margin-top:2px}
+#hMm{font-size:14px;color:rgba(255,255,255,.75);margin-top:4px}
+#hStats{width:232px;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-content:flex-start;align-content:flex-start}
+.pill{width:112px;margin:0 0 8px 4px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.14)}
+.pill span{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.pill b{display:block;font-size:19px;font-weight:600;margin-top:1px}
+#heures{position:relative}
+.h{-webkit-box-flex:1;-webkit-flex:1;flex:1;margin-left:8px;padding:6px 0 7px;text-align:center;border-radius:18px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.1)}
+.h:first-child{margin-left:0}
+.h small{font-size:12px;font-weight:600;color:rgba(255,255,255,.75)}
+.h .ic{width:34px;height:34px;margin:1px auto 0}
+.h b{font-size:16px;font-weight:600}
+
+/* ===== Agenda ===== */
+#agenda{width:352px}
+.jour{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.55);margin:14px 0 10px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.07)}
+.jour.auj{color:#fff;background:-webkit-linear-gradient(left,#7c5cff,#22d3ee);background:linear-gradient(to right,#7c5cff,#22d3ee)}
 .jour:first-child{margin-top:0}
-.jour.auj{color:#4cc3ff}
-.ev{display:-webkit-box;display:-webkit-flex;display:flex;padding:10px 12px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.04)}
-.ev .pt{width:4px;border-radius:2px;margin-right:12px;-webkit-flex-shrink:0;flex-shrink:0;background:#888}
-.ev .q{width:86px;font-size:14px;color:rgba(255,255,255,.55);-webkit-flex-shrink:0;flex-shrink:0;padding-top:2px}
-.ev .t{font-size:17px;line-height:1.25;font-weight:500}
-.ev .l{font-size:12px;color:rgba(255,255,255,.45);margin-top:2px}
+.tl{position:relative;padding-left:24px}
+.tl .ligne{position:absolute;left:5px;top:8px;bottom:4px;width:2px;border-radius:1px;background:rgba(255,255,255,.12)}
+.ev{position:relative;margin-bottom:12px}
+.ev .dot{position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:6px;border:2px solid #0b0d24}
+.ev .q{font-size:12px;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.3px}
+.ev .t{font-size:17px;font-weight:600;line-height:1.25;margin-top:1px}
+.ev .l{font-size:12px;color:rgba(255,255,255,.45);margin-top:1px}
 .ev.passe{opacity:.35}
-.ev.encours{background:-webkit-linear-gradient(left,rgba(49,180,255,.28),rgba(49,180,255,.06));background:linear-gradient(to right,rgba(49,180,255,.28),rgba(49,180,255,.06));box-shadow:inset 0 0 0 1px rgba(76,195,255,.45)}
+.ev.encours .t{color:#7de2ff}
+.ev.encours .q{color:#7de2ff}
 
-/* Météo */
-#metTop{padding-bottom:12px}
-#nowIco{font-size:74px;line-height:1;margin-right:12px;text-shadow:0 8px 18px rgba(0,0,0,.4)}
-#nowT{font-size:58px;font-weight:600;letter-spacing:-2px;line-height:1}
-#nowMm{font-size:24px;font-weight:300;color:rgba(255,255,255,.55)}
-#nowD{font-size:14px;color:rgba(255,255,255,.6);margin-top:4px}
-#jours{padding:4px 14px}
-.jr{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-.jr:last-child{border-bottom:0}
-.jr .i{width:40px;font-size:26px}
-.jr .n{font-size:11px;color:rgba(255,255,255,.45)}
-.jr .d{font-size:15px;font-weight:600}
-.jr .tp{font-size:16px;font-weight:600;text-align:right}
-.jr .tp span{font-size:12px;font-weight:400;color:rgba(255,255,255,.45)}
-.jr .pl{font-size:11px;color:#4cc3ff;margin-right:10px}
-#arc{height:70px}
-#sol{padding:12px 18px 12px}
-.solL{-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.5)}
-.solL b{color:#fff;font-weight:600}
-.stats{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
-.st{width:50%;padding:8px 6px 8px 12px;border-left:3px solid #ff4d6d;margin:4px 0}
-.st b{display:block;font-size:24px;font-weight:500;letter-spacing:-.5px}
-.st span{font-size:12px;color:rgba(255,255,255,.45)}
-
-/* Rappels / notes */
-.rap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;padding:8px 0;font-size:17px;line-height:1.3}
-.rap i{width:22px;height:22px;border-radius:50%;margin:0 12px 0 0;-webkit-flex-shrink:0;flex-shrink:0;border:2px solid rgba(255,255,255,.3)}
-.rap.ipad i{border-color:#ff9f43;box-shadow:0 0 10px rgba(255,159,67,.35)}
-.rap small{display:block;font-size:12px;color:#ff9f43;margin-top:2px}
-.noteI{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:9px 10px 9px 12px;margin-bottom:7px;border-radius:14px;background:rgba(139,92,246,.16);border-left:3px solid #a78bfa;font-size:16px;line-height:1.3}
-.noteI button{width:28px;height:28px;font-size:14px;color:rgba(255,255,255,.45);-webkit-flex-shrink:0;flex-shrink:0;margin-left:6px}
-#notes .txt{font-size:16px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;color:rgba(255,255,255,.85)}
-#notes .txt b{display:block;color:#a78bfa;font-size:13px;margin:10px 0 2px}
-
-/* Lumières */
+/* ===== Lumières ===== */
 .grille{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -5px}
 .tuile{width:50%;padding:5px}
-.tuile .in{position:relative;border-radius:20px;padding:12px 12px 10px;background:-webkit-linear-gradient(top left,#30343e,#272a32);background:linear-gradient(to bottom right,#30343e,#272a32);
-  box-shadow:0 8px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);text-align:center}
-.tuile .etq{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;color:rgba(255,255,255,.4)}
-.sw{position:absolute;top:10px;right:10px;width:36px;height:20px;border-radius:10px;background:rgba(0,0,0,.35)}
-.sw i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:7px;background:#5b606c;-webkit-transition:left .2s;transition:left .2s}
-.tuile .ic{display:block;width:40px;height:40px;line-height:40px;margin:22px auto 6px;border-radius:20px;font-size:20px;background:rgba(255,255,255,.06)}
-.tuile .tg{display:block;width:100%}
-.tuile b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tuile em{display:block;font-style:normal;font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}
-.tuile .ctl{margin-top:8px}
-.tuile .ctl button{-webkit-box-flex:1;-webkit-flex:1;flex:1;height:26px;border-radius:9px;background:rgba(0,0,0,.2);font-size:17px;line-height:24px}
-.tuile .ctl button:first-child{margin-right:6px}
-.tuile.on .etq{color:#fff}
-.tuile.on .sw{background:rgba(255,255,255,.35)}
+.tuile .in{position:relative;height:96px;border-radius:22px;padding:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.tuile .tg{position:absolute;top:0;left:0;right:0;bottom:0;text-align:left;padding:12px 14px}
+.tuile .bulb{width:30px;height:30px}
+.tuile b{display:block;font-size:15px;font-weight:700;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tuile em{display:block;font-style:normal;font-size:11px;color:rgba(255,255,255,.5)}
+.sw{position:absolute;top:12px;right:12px;width:38px;height:22px;border-radius:11px;background:rgba(0,0,0,.35)}
+.sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#6b6f85;-webkit-transition:left .2s;transition:left .2s}
+.ctl{position:absolute;left:10px;right:10px;bottom:8px}
+.ctl button{-webkit-box-flex:1;-webkit-flex:1;flex:1;height:24px;border-radius:9px;background:rgba(255,255,255,.08);font-size:16px;line-height:22px}
+.ctl button:first-child{margin-right:6px}
+.tuile.on .in{border-color:rgba(255,255,255,.25)}
+.tuile.on.c0 .in{background:-webkit-linear-gradient(top left,#ffd36e,#ff8a3d);background:linear-gradient(to bottom right,#ffd36e,#ff8a3d);box-shadow:0 10px 26px rgba(255,138,61,.5)}
+.tuile.on.c1 .in{background:-webkit-linear-gradient(top left,#7de2ff,#3b82f6);background:linear-gradient(to bottom right,#7de2ff,#3b82f6);box-shadow:0 10px 26px rgba(59,130,246,.5)}
+.tuile.on.c2 .in{background:-webkit-linear-gradient(top left,#c4a7ff,#7c5cff);background:linear-gradient(to bottom right,#c4a7ff,#7c5cff);box-shadow:0 10px 26px rgba(124,92,255,.5)}
+.tuile.on.c3 .in{background:-webkit-linear-gradient(top left,#ff9ac1,#ff4d8d);background:linear-gradient(to bottom right,#ff9ac1,#ff4d8d);box-shadow:0 10px 26px rgba(255,77,141,.5)}
+.tuile.on em{color:rgba(255,255,255,.9)}
+.tuile.on .sw{background:rgba(255,255,255,.4)}
 .tuile.on .sw i{left:19px;background:#fff}
-.tuile.on .ic{background:rgba(255,255,255,.25)}
-.tuile.on em{color:rgba(255,255,255,.85)}
-.tuile.on.c0 .in{background:-webkit-linear-gradient(top left,#ffb347,#ff7a18);background:linear-gradient(to bottom right,#ffb347,#ff7a18);box-shadow:0 10px 22px rgba(255,122,24,.4)}
-.tuile.on.c1 .in{background:-webkit-linear-gradient(top left,#4cc9ff,#1f8bff);background:linear-gradient(to bottom right,#4cc9ff,#1f8bff);box-shadow:0 10px 22px rgba(31,139,255,.4)}
-.tuile.on.c2 .in{background:-webkit-linear-gradient(top left,#b07cff,#7b3fe4);background:linear-gradient(to bottom right,#b07cff,#7b3fe4);box-shadow:0 10px 22px rgba(123,63,228,.4)}
-.tuile.on.c3 .in{background:-webkit-linear-gradient(top left,#ff6fa0,#ff2e63);background:linear-gradient(to bottom right,#ff6fa0,#ff2e63);box-shadow:0 10px 22px rgba(255,46,99,.4)}
-.tuile.on .ctl button{background:rgba(255,255,255,.22)}
+.tuile.on .ctl button{background:rgba(255,255,255,.25)}
 .tuile.attente{opacity:.5}
-#toutOff{float:right;font-size:12px;font-weight:600;color:#ff9f43;padding:0 0 0 10px}
+#toutOff{float:right;font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;color:#ffb36b;padding-left:10px}
 
-/* Pied */
-#pied{font-size:11px;color:rgba(255,255,255,.32);padding:0 8px;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
-#reglBtn{font-size:11px;color:rgba(255,255,255,.32);padding:0 0 0 20px}
+/* ===== Prévisions ===== */
+.pj{height:34px}
+.pj .n{width:44px;font-size:14px;font-weight:700}
+.pj .ic{width:30px;height:30px;margin-right:6px}
+.pj .p{width:40px;font-size:11px;font-weight:600;color:#7de2ff}
+.pj .mn{width:30px;text-align:right;font-size:14px;color:rgba(255,255,255,.5)}
+.pj .mx{width:30px;text-align:right;font-size:14px;font-weight:700}
+.barre{-webkit-box-flex:1;-webkit-flex:1;flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);position:relative;margin:0 8px}
+.barre span{position:absolute;top:0;bottom:0;border-radius:3px;background:-webkit-linear-gradient(left,#22d3ee,#a78bfa,#ff8a3d);background:linear-gradient(to right,#22d3ee,#a78bfa,#ff8a3d)}
 
-/* Horloge de veille */
+/* ===== Rappels / notes ===== */
+.rap{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;padding:8px 0;font-size:16px;line-height:1.3;border-bottom:1px solid rgba(255,255,255,.06)}
+.rap:last-child{border-bottom:0}
+.rap i{width:22px;height:22px;border-radius:11px;margin-right:12px;-webkit-flex-shrink:0;flex-shrink:0;border:2px solid rgba(255,255,255,.3)}
+.rap.ipad i{border-color:#ff5ca8;box-shadow:0 0 12px rgba(255,92,168,.45)}
+.rap small{display:block;font-size:12px;color:#ffb36b;margin-top:2px}
+.noteI{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;padding:10px 8px 10px 12px;margin-bottom:8px;border-radius:16px;font-size:15px;line-height:1.3;color:#1b1530;font-weight:600}
+.noteI.n0{background:-webkit-linear-gradient(top left,#fff1a8,#ffd36e);background:linear-gradient(to bottom right,#fff1a8,#ffd36e)}
+.noteI.n1{background:-webkit-linear-gradient(top left,#ffd0e4,#ff9ac1);background:linear-gradient(to bottom right,#ffd0e4,#ff9ac1)}
+.noteI.n2{background:-webkit-linear-gradient(top left,#e2d6ff,#b9a3ff);background:linear-gradient(to bottom right,#e2d6ff,#b9a3ff)}
+.noteI.n3{background:-webkit-linear-gradient(top left,#c9f6ff,#7de2ff);background:linear-gradient(to bottom right,#c9f6ff,#7de2ff)}
+.noteI button{width:24px;height:22px;font-size:13px;color:rgba(27,21,48,.5);-webkit-flex-shrink:0;flex-shrink:0;margin-left:4px}
+#notes .txt{font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;color:rgba(255,255,255,.85)}
+#notes .txt b{display:block;color:#ffd36e;font-size:12px;margin:10px 0 2px}
+
+/* ===== Pied ===== */
+#pied{font-size:11px;color:rgba(255,255,255,.35);padding:0 8px;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
+#reglBtn{font-size:11px;color:rgba(255,255,255,.35);padding:0 0 0 20px}
+
+/* ===== Horloge de veille ===== */
 #amb{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;z-index:8;display:none}
 #ambBox{position:absolute;left:0;right:0;top:50%;margin-top:-215px;text-align:center;-webkit-transition:-webkit-transform 2s;transition:transform 2s}
 #ambH{font-size:340px;font-weight:200;letter-spacing:-16px;line-height:1;color:#f7e6ea;white-space:nowrap}
 #ambD{display:inline;font-size:28px;font-weight:300;color:rgba(255,255,255,.6)}
 #ambM{display:inline;font-size:28px;font-weight:300;color:rgba(255,255,255,.6);margin-left:22px}
-#ambE{display:none}
 #amb.nuit #ambBox{opacity:.45}
 
-/* Réglages */
-#regl{position:absolute;top:0;left:0;right:0;bottom:0;background:#15171c;z-index:9;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:34px 44px}
+/* ===== Réglages ===== */
+#regl{position:absolute;top:0;left:0;right:0;bottom:0;background:#0b0d24;z-index:9;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:34px 44px}
 #regl h1{font-size:30px;font-weight:300;margin-bottom:20px}
 #regl label{display:block;font-size:14px;color:rgba(255,255,255,.6);margin:16px 0 6px}
-#regl input{width:100%;font-size:17px;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:#23262d;color:#fff;-webkit-appearance:none;-webkit-user-select:text}
+#regl input{width:100%;font-size:17px;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;-webkit-appearance:none;-webkit-user-select:text}
 #regl .bts{margin-top:20px}
-#regl .bts button,#regl .bts a{display:inline-block;padding:12px 18px;border-radius:14px;background:#1f8bff;color:#fff;font-size:16px;margin:0 10px 10px 0;text-decoration:none}
-#regl .bts .gris{background:#2c2f38}
+#regl .bts button,#regl .bts a{display:inline-block;padding:12px 18px;border-radius:14px;background:#7c5cff;color:#fff;font-size:16px;margin:0 10px 10px 0;text-decoration:none}
+#regl .bts .gris{background:rgba(255,255,255,.12)}
 #reglMsg{font-size:16px;margin-top:10px;min-height:22px}
 #lien{font-size:13px;color:rgba(255,255,255,.55);word-break:break-all;margin-top:10px;-webkit-user-select:text}
+/* ===== Vues détaillées ===== */
+.voir{float:right;font-size:11px;font-weight:700;letter-spacing:.5px;color:rgba(255,255,255,.75);padding:0 2px 0 10px;text-transform:none}
+.cliq{cursor:pointer}
+#vue{position:absolute;top:0;left:0;right:0;bottom:0;z-index:6;display:none;
+  background:-webkit-linear-gradient(top left,#13123a,#06070f);background:linear-gradient(to bottom right,#13123a,#06070f)}
+#vTete{position:absolute;top:0;left:0;right:0;height:78px;padding:18px 22px 0}
+#vRetour{height:40px;padding:0 16px 0 12px;border-radius:20px;font-size:15px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);margin-right:16px}
+#vTitre{font-size:28px;font-weight:300;line-height:40px;letter-spacing:-.5px}
+#vTitre b{font-weight:700}
+#vCorps{position:absolute;top:78px;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 15px 30px}
+.vcarte{border-radius:26px;margin:0 7px 14px;padding:18px 20px;position:relative;overflow:hidden;
+  background:-webkit-linear-gradient(top,rgba(255,255,255,.11),rgba(255,255,255,.035));background:linear-gradient(to bottom,rgba(255,255,255,.11),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.13)}
+.vgrille{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.hero{height:170px;border:1px solid rgba(255,255,255,.18)}
+.hero .ico{width:150px;height:150px;margin:-10px 10px 0 -10px}
+.hero .gt{font-size:92px;font-weight:200;letter-spacing:-4px;line-height:.95}
+.hero .ds{font-size:20px;font-weight:600}
+.hero .ss{font-size:14px;color:rgba(255,255,255,.8);margin-top:4px}
+.chips{width:330px;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-content:flex-start;align-content:flex-start}
+.chip{width:104px;margin:0 0 8px 6px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.14)}
+.chip span{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.chip b{display:block;font-size:18px;font-weight:600;margin-top:1px}
+.jcw{width:33.333%;padding:0 7px 14px}
+.jc{border-radius:24px;padding:16px 18px;height:210px;position:relative;
+  background:-webkit-linear-gradient(top,rgba(255,255,255,.12),rgba(255,255,255,.04));background:linear-gradient(to bottom,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.13)}
+.jc .nm{font-size:18px;font-weight:700}
+.jc .dt{font-size:12px;color:rgba(255,255,255,.55);font-weight:600}
+.jc .ic{position:absolute;right:12px;top:10px;width:78px;height:78px}
+.jc .dsc{font-size:14px;color:rgba(255,255,255,.8);margin-top:46px;font-weight:600}
+.jc .tt{font-size:40px;font-weight:300;letter-spacing:-1.5px;margin-top:2px}
+.jc .tt span{font-size:22px;color:rgba(255,255,255,.5)}
+.jc .mt{position:absolute;left:18px;right:18px;bottom:14px;font-size:12px;color:rgba(255,255,255,.7);font-weight:600}
+.jc .go{position:absolute;right:16px;bottom:12px;font-size:20px;color:rgba(255,255,255,.5)}
+.jc.a-soleil,.hero.a-soleil{background:-webkit-linear-gradient(top left,#ffb347,#ff5f6d);background:linear-gradient(to bottom right,#ffb347,#ff5f6d)}
+.jc.a-nuit,.hero.a-nuit{background:-webkit-linear-gradient(top left,#4c3bcf,#1b1450);background:linear-gradient(to bottom right,#4c3bcf,#1b1450)}
+.jc.a-nuage,.hero.a-nuage{background:-webkit-linear-gradient(top left,#6b7cb3,#2c3561);background:linear-gradient(to bottom right,#6b7cb3,#2c3561)}
+.jc.a-pluie,.hero.a-pluie{background:-webkit-linear-gradient(top left,#4a6cf7,#1d2a7a);background:linear-gradient(to bottom right,#4a6cf7,#1d2a7a)}
+.jc.a-neige,.hero.a-neige{background:-webkit-linear-gradient(top left,#8ec5fc,#4361a8);background:linear-gradient(to bottom right,#8ec5fc,#4361a8)}
+.jc.a-orage,.hero.a-orage{background:-webkit-linear-gradient(top left,#7b4ae2,#24124d);background:linear-gradient(to bottom right,#7b4ae2,#24124d)}
+.graph{height:190px;padding:14px 12px 6px}
+.hgr{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+.hc{width:12.5%;padding:4px}
+.hc .in{border-radius:16px;padding:8px 0 9px;text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.hc.now .in{background:rgba(124,92,255,.35);border-color:rgba(196,184,255,.6)}
+.hc small{font-size:12px;font-weight:700;color:rgba(255,255,255,.7)}
+.hc .ic{width:38px;height:38px;margin:2px auto}
+.hc b{display:block;font-size:18px;font-weight:600}
+.hc em{display:block;font-style:normal;font-size:11px;color:#7de2ff;font-weight:600;margin-top:2px}
+.hc i{display:block;font-style:normal;font-size:10px;color:rgba(255,255,255,.5)}
+.lgv{width:25%;padding:0 7px 14px}
+.lgv .tuile{width:100%;padding:0}
+.lgv .tuile .in{height:150px}
+.lgv .tuile .tg{bottom:44px}
+.lgv .ctl{bottom:12px;left:12px;right:12px}
+.lgv .ctl button{height:32px;font-size:20px;line-height:30px}
+.bigrap .rap{font-size:22px;padding:14px 4px}
+.bigrap .rap i{width:30px;height:30px;border-radius:15px;margin-right:16px}
+.pnw{width:33.333%;padding:0 7px 14px}
+.pnw .noteI{height:150px;font-size:19px;margin:0;padding:16px;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.ajout{display:inline-block;padding:12px 20px;border-radius:18px;font-size:16px;font-weight:700;color:#fff;margin:0 7px 14px;
+  background:-webkit-linear-gradient(top left,#8f7bff,#ff5ca8);background:linear-gradient(to bottom right,#8f7bff,#ff5ca8);box-shadow:0 8px 20px rgba(255,92,168,.4)}
+.agv{max-width:780px;margin:0 auto}
+.agv .ev .t{font-size:22px}
+.agv .ev .q{font-size:14px}
+.agv .ev{margin-bottom:18px}
+.info{font-size:15px;line-height:1.5;color:rgba(255,255,255,.75)}
+/* ===== Thèmes automatiques : clair le jour, néon la nuit ===== */
+body.clair{background:#efe9e1;color:#1d1b26}
+body.clair #fond{background:-webkit-linear-gradient(top left,#f6f1ea,#e7dfd4);background:linear-gradient(to bottom right,#f6f1ea,#e7dfd4)}
+body.clair #b1{background:-webkit-radial-gradient(center,circle closest-side,rgba(255,170,120,.45),rgba(255,170,120,0));background:radial-gradient(circle closest-side,rgba(255,170,120,.45),rgba(255,170,120,0))}
+body.clair #b2{background:-webkit-radial-gradient(center,circle closest-side,rgba(150,180,255,.35),rgba(150,180,255,0));background:radial-gradient(circle closest-side,rgba(150,180,255,.35),rgba(150,180,255,0))}
+body.clair #b3{background:-webkit-radial-gradient(center,circle closest-side,rgba(255,214,150,.35),rgba(255,214,150,0));background:radial-gradient(circle closest-side,rgba(255,214,150,.35),rgba(255,214,150,0))}
+body.clair .carte{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(120,90,60,.16)}
+body.clair .carte h2{color:rgba(29,27,38,.5)}
+body.clair .carte h2 small,body.clair .voir{color:rgba(29,27,38,.55)}
+body.clair #salut{color:rgba(29,27,38,.55)}
+body.clair #salut b{color:#1d1b26}
+body.clair #heure{background:-webkit-linear-gradient(top,#1d1b26 40%,#7a5cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+body.clair #date{color:rgba(29,27,38,.7)}
+body.clair #prochain{background:#f3eee8;border-color:rgba(0,0,0,.05);color:rgba(29,27,38,.75)}
+body.clair #prochain b{color:#7a5cff}
+body.clair .jour{background:rgba(0,0,0,.05);color:rgba(29,27,38,.55)}
+body.clair .ev .q{color:rgba(29,27,38,.5)}
+body.clair .ev .l{color:rgba(29,27,38,.45)}
+body.clair .ev .dot{border-color:#fff}
+body.clair .tl .ligne{background:rgba(0,0,0,.08)}
+body.clair .tuile .in{background:#f4efe8;border-color:rgba(0,0,0,.04)}
+body.clair .tuile em{color:rgba(29,27,38,.5)}
+body.clair .tuile.on b,body.clair .tuile.on em{color:#fff}
+body.clair .sw{background:rgba(0,0,0,.12)}
+body.clair .rap{border-color:rgba(0,0,0,.06)}
+body.clair .rap i{border-color:rgba(0,0,0,.2)}
+body.clair .pj .mn{color:rgba(29,27,38,.45)}
+body.clair .barre{background:rgba(0,0,0,.07)}
+body.clair .pj .p{color:#2f7fe0}
+body.clair #pied,body.clair #reglBtn{color:rgba(29,27,38,.4)}
+body.clair #vue{background:-webkit-linear-gradient(top left,#f6f1ea,#e7dfd4);background:linear-gradient(to bottom right,#f6f1ea,#e7dfd4);color:#1d1b26}
+body.clair #vRetour{background:#fff;border-color:rgba(0,0,0,.06)}
+body.clair .vcarte:not(.hero){background:rgba(255,255,255,.75);border-color:#fff;color:#1d1b26}
+body.clair .hero,body.clair .jc{color:#fff}
+body.clair .hc .in{background:#f4efe8;border-color:rgba(0,0,0,.05)}
+body.clair .hc small,body.clair .hc i{color:rgba(29,27,38,.55)}
+body.clair .hc em{color:#2f7fe0}
+body.clair .hc.now .in{background:#e9e2ff;border-color:#c4b8ff}
+body.clair .agv .ev .t,body.clair .info{color:#1d1b26}
+body.clair .graph text{fill:#1d1b26}
+body.neon{background:#000}
+body.neon #fond{background:#000}
+body.neon #b1,body.neon #b2,body.neon #b3{display:none}
+body.neon .carte{background:#0b0b0f;border:1px solid #1f1f2a;box-shadow:none}
+body.neon #horl{border-color:#2a2440}
+body.neon #heure{font-weight:100;background:-webkit-linear-gradient(left,#00e5ff,#b46bff,#ff3d9a);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+body.neon #meteo.a-soleil,body.neon #meteo.a-nuit,body.neon #meteo.a-nuage,body.neon #meteo.a-pluie,body.neon #meteo.a-neige,body.neon #meteo.a-orage{background:#0b0b0f;border:1px solid #2f6bff;box-shadow:0 0 30px rgba(47,107,255,.35),inset 0 0 40px rgba(47,107,255,.12)}
+body.neon #deco1,body.neon #deco2{display:none}
+body.neon .pill{background:#111522;border-color:#22304f}
+body.neon .h{background:#0f1220;border-color:#1e2740}
+body.neon .carte h2{color:#7a7f99}
+body.neon .jour.auj{background:#00e5ff;color:#000}
+body.neon .tuile .in{background:#101018;border-color:#232333}
+body.neon .tuile.on.c0 .in{background:#101018;border:1px solid #ffb020;box-shadow:0 0 22px rgba(255,176,32,.55),inset 0 0 18px rgba(255,176,32,.2)}
+body.neon .tuile.on.c2 .in{background:#101018;border:1px solid #b46bff;box-shadow:0 0 22px rgba(180,107,255,.55),inset 0 0 18px rgba(180,107,255,.2)}
+body.neon .noteI.n0{background:#101018;color:#ffd36e;border:1px solid #ffd36e;box-shadow:0 0 14px rgba(255,211,110,.3)}
+body.neon .noteI.n1{background:#101018;color:#ff7ab8;border:1px solid #ff7ab8;box-shadow:0 0 14px rgba(255,122,184,.3)}
+body.neon .noteI button{color:rgba(255,255,255,.4)}
+body.neon .plus{background:#000;border:1px solid #ff3d9a;box-shadow:0 0 14px rgba(255,61,154,.6)}
+body.neon .rap.ipad i{border-color:#00e5ff;box-shadow:0 0 12px rgba(0,229,255,.6)}
+body.neon .barre span{background:-webkit-linear-gradient(left,#00e5ff,#b46bff,#ff3d9a);background:linear-gradient(to right,#00e5ff,#b46bff,#ff3d9a);box-shadow:0 0 8px rgba(180,107,255,.7)}
+body.neon #vue{background:#000}
+body.neon .vcarte{background:#0b0b0f;border-color:#1f1f2a}
+body.neon .jc{background:#0b0b0f!important;border:1px solid #2f6bff;box-shadow:0 0 18px rgba(47,107,255,.3)}
+body.neon .hero{background:#0b0b0f!important;border:1px solid #2f6bff;box-shadow:0 0 30px rgba(47,107,255,.35)}
+body.clair .jour.auj{color:#fff;background:-webkit-linear-gradient(left,#7c5cff,#22d3ee);background:linear-gradient(to right,#7c5cff,#22d3ee)}
+body.clair .rap.ipad i{border-color:#ff5ca8}
+body.clair .hero .chip{color:#fff}
 </style>
 </head>
 <body>
+<div id="fond"><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div></div>
 <div id="app" class="col">
-  <div id="corps" class="row f1">
-    <div class="col" style="width:372px">
-      <div class="carte" id="horl">
-        <div id="salut"></div>
-        <div id="heure">--:--</div>
-        <div id="date"></div>
-        <div id="prochain" class="creux">…</div>
+  <div id="haut" class="row">
+    <div class="carte" id="horl">
+      <div id="salut"></div>
+      <div id="heure">--:--</div>
+      <div id="date"></div>
+      <div id="prochain">…</div>
+    </div>
+    <div class="carte f1 a-nuage cliq" id="meteo" onclick="ouvrir('meteo')">
+      <div id="deco1"></div><div id="deco2"></div>
+      <div id="hTop" class="row">
+        <div id="hIco"></div>
+        <div class="f1"><div id="hT">--°</div><div id="hD"></div><div id="hMm"></div></div>
+        <div id="hStats" class="row"></div>
       </div>
-      <div class="carte f1" id="agenda"><h2>Mon <em>agenda</em> <small id="agMaj"></small></h2><div class="defile" id="agL"></div></div>
+      <div id="heures" class="row"></div>
+    </div>
+  </div>
+  <div id="bas" class="row f1">
+    <div class="carte cliq" id="agenda" onclick="ouvrir('agenda')"><h2>Agenda <span class="voir">Tout voir ›</span><small id="agMaj"></small></h2><div class="defile" id="agL"></div></div>
+    <div class="col f1">
+      <div class="carte f1" id="lum"><h2>Lumières <button class="voir" onclick="ouvrir('lumieres')">Tout voir ›</button><span id="toutBloc"></span></h2><div id="lumL"><div class="vide">…</div></div></div>
+      <div class="carte cliq" id="prev" onclick="ouvrir('meteo')"><h2>Prévisions <span class="voir">6 jours ›</span></h2><div id="prevL"></div></div>
     </div>
     <div class="col f1">
-      <div class="carte" id="met">
-        <div id="metTop" class="row mid"><div id="nowIco"></div><div class="f1"><div><span id="nowT"></span><span id="nowMm"></span></div><div id="nowD"></div></div></div>
-        <div id="jours" class="creux"></div>
-      </div>
-      <div class="carte" id="sol"><div id="arc"></div><div class="row solL"><span id="lev"></span><span id="cou"></span></div></div>
-      <div class="carte f1" id="stc"><div class="stats" id="stats"></div></div>
-    </div>
-    <div class="col f1">
-      <div class="carte" id="lum"><h2>Mes <em>lumières</em> <span id="toutBloc"></span></h2><div id="lumL"><div class="vide">…</div></div></div>
-      <div class="carte f1" id="rappels"><h2>Rappels <button class="plus" onclick="ajouter('rappels')">+</button><small id="rapMaj"></small></h2><div class="defile" id="rapL"></div></div>
-      <div class="carte f1" id="notes"><h2>Notes <button class="plus" onclick="ajouter('notes')">+</button><small id="notMaj"></small></h2><div class="defile" id="notL"></div></div>
+      <div class="carte f1" id="rappels"><h2>Rappels <button class="plus" onclick="ajouter('rappels')">+</button><button class="voir" onclick="ouvrir('rappels')">Voir ›</button><small id="rapMaj"></small></h2><div class="defile" id="rapL"></div></div>
+      <div class="carte f1" id="notes"><h2>Notes <button class="plus" onclick="ajouter('notes')">+</button><button class="voir" onclick="ouvrir('notes')">Voir ›</button><small id="notMaj"></small></h2><div class="defile" id="notL"></div></div>
     </div>
   </div>
   <div id="pied" class="row">
@@ -174,12 +341,10 @@ button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer
   </div>
 </div>
 
+<div id="vue"><div id="vTete" class="row"><button id="vRetour" onclick="retour()">‹ Accueil</button><div id="vTitre" class="f1"></div></div><div id="vCorps"></div></div>
+
 <div id="amb" onclick="sortirAmb()">
-  <div id="ambBox">
-    <div id="ambH">--:--</div>
-    <div id="ambD"></div><div id="ambM"></div>
-    <div id="ambE"></div>
-  </div>
+  <div id="ambBox"><div id="ambH">--:--</div><div id="ambD"></div><div id="ambM"></div></div>
 </div>
 
 <div id="regl">
@@ -206,9 +371,10 @@ button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer
 var PRENOM = 'Thomas';
 var CFG = { u: '', k: '' };
 var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+var JC = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 var MC = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-var DONNEES = null, DERNIER_OK = 0, nJsonp = 0, ENVOI_HUE = false;
+var DONNEES = null, DERNIER_OK = 0, nJsonp = 0, ENVOI_HUE = false, NID = 0;
 var VEILLE_APRES = 3 * 60000, DERNIER_TOUCHER = Date.now();
 
 function $(id) { return document.getElementById(id); }
@@ -310,6 +476,7 @@ function charger() {
   });
 }
 
+
 /* ---------- Horloge et veille ---------- */
 function salutation(h) {
   if (h >= 5 && h < 12) return 'Bonjour';
@@ -329,14 +496,14 @@ function prochainEvenement() {
 }
 function majProchain() {
   var p = prochainEvenement();
-  $('prochain').innerHTML = p ? (p.s <= Date.now() ? '<b>En cours</b> · ' : '<b>' + hm(new Date(p.s)) + '</b> · ') + esc(p.t)
-    : 'Plus rien de prévu aujourd\'hui';
+  $('prochain').innerHTML = p ? (p.s <= Date.now() ? '<b>● En cours</b> &nbsp;' : '<b>' + hm(new Date(p.s)) + '</b> &nbsp;') + esc(p.t)
+    : '✨ Plus rien de prévu aujourd\'hui';
 }
 function majAmb(d, nuit) {
   $('ambH').innerHTML = hm(d);
   $('ambD').innerHTML = maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
   var m = DONNEES && DONNEES.meteo && DONNEES.meteo.actuel;
-  $('ambM').innerHTML = m ? code(m.code, m.jour)[0] + '&nbsp; ' + Math.round(m.temp) + '° &nbsp;·&nbsp; ' + esc(DONNEES.ville || '') : '';
+  $('ambM').innerHTML = m ? Math.round(m.temp) + '° &nbsp;·&nbsp; ' + esc(DONNEES.ville || '') : '';
   var mi = d.getMinutes(), dx = ((mi * 37) % 41) - 20, dy = ((mi * 53) % 31) - 15;
   var tr = 'translate(' + dx + 'px,' + dy + 'px)';
   $('ambBox').style.webkitTransform = tr; $('ambBox').style.transform = tr;
@@ -345,73 +512,124 @@ function majAmb(d, nuit) {
 function tic() {
   var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
   $('heure').innerHTML = hm(d);
-  $('salut').innerHTML = salutation(d.getHours()) + ', <b>' + PRENOM + '</b>';
-  $('date').innerHTML = maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] + ' ' + d.getFullYear();
+  $('salut').innerHTML = salutation(d.getHours()) + ', <b>' + PRENOM + '</b> 👋';
+  $('date').innerHTML = maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
   majProchain();
+  themeAuto();
   var veille = Date.now() - DERNIER_TOUCHER > VEILLE_APRES && $('regl').style.display !== 'block';
-  if (veille) majAmb(d, h >= 22.5 || h < 6.5);
+  if (veille) { majAmb(d, h >= 22.5 || h < 6.5); if (PILE.length) fermerVues(); }
   $('amb').style.display = veille ? 'block' : 'none';
+}
+/* ---------- Thème jour / nuit ---------- */
+function themeAuto() {
+  var now = Date.now() / 1000, j0 = DONNEES && DONNEES.meteo && DONNEES.meteo.jours && DONNEES.meteo.jours[0], jour;
+  if (j0 && j0.lever && now < j0.lever + 2 * 86400) jour = now >= j0.lever - 1800 && now < j0.coucher + 1800;
+  else { var h = new Date().getHours(); jour = h >= 7 && h < 18; }
+  var c = jour ? 'clair' : 'neon';
+  if (document.body.className !== c) document.body.className = c;
 }
 function sortirAmb() { DERNIER_TOUCHER = Date.now(); tic(); }
 function toucher() { DERNIER_TOUCHER = Date.now(); }
 
-/* ---------- Météo ---------- */
+/* ---------- Icônes météo dessinées (SVG) ---------- */
 var CODES = {
-  0: ['☀️', 'Ensoleillé'], 1: ['🌤', 'Plutôt dégagé'], 2: ['⛅️', 'Nuageux'], 3: ['☁️', 'Couvert'],
-  45: ['🌫', 'Brouillard'], 48: ['🌫', 'Brouillard givrant'],
-  51: ['🌦', 'Bruine'], 53: ['🌦', 'Bruine'], 55: ['🌧', 'Bruine forte'], 56: ['🌧', 'Bruine verglaçante'], 57: ['🌧', 'Bruine verglaçante'],
-  61: ['🌦', 'Pluie faible'], 63: ['🌧', 'Pluie'], 65: ['🌧', 'Forte pluie'], 66: ['🌧', 'Pluie verglaçante'], 67: ['🌧', 'Pluie verglaçante'],
-  71: ['🌨', 'Neige faible'], 73: ['🌨', 'Neige'], 75: ['❄️', 'Forte neige'], 77: ['🌨', 'Grains de neige'],
-  80: ['🌦', 'Averses'], 81: ['🌧', 'Averses'], 82: ['⛈', 'Fortes averses'], 85: ['🌨', 'Averses de neige'], 86: ['❄️', 'Averses de neige'],
-  95: ['⛈', 'Orage'], 96: ['⛈', 'Orage et grêle'], 99: ['⛈', 'Orage et grêle']
+  0: 'Ensoleillé', 1: 'Plutôt dégagé', 2: 'Éclaircies', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard givrant',
+  51: 'Bruine', 53: 'Bruine', 55: 'Bruine forte', 56: 'Bruine verglaçante', 57: 'Bruine verglaçante',
+  61: 'Pluie faible', 63: 'Pluie', 65: 'Forte pluie', 66: 'Pluie verglaçante', 67: 'Pluie verglaçante',
+  71: 'Neige faible', 73: 'Neige', 75: 'Forte neige', 77: 'Grains de neige',
+  80: 'Averses', 81: 'Averses', 82: 'Fortes averses', 85: 'Averses de neige', 86: 'Averses de neige',
+  95: 'Orage', 96: 'Orage et grêle', 99: 'Orage et grêle'
 };
-function code(c, jour) {
-  var v = CODES[c] || ['☁️', ''];
-  if (!jour && (c === 0 || c === 1)) return ['🌙', c === 0 ? 'Nuit claire' : 'Peu nuageux'];
-  return v;
+function genre(c, jour) {
+  if (c === 0 || c === 1) return jour ? 'soleil' : 'lune';
+  if (c === 2) return jour ? 'eclaircie' : 'eclaircieN';
+  if (c === 3) return 'nuage';
+  if (c === 45 || c === 48) return 'brouillard';
+  if (c >= 71 && c <= 77 || c === 85 || c === 86) return 'neige';
+  if (c >= 95) return 'orage';
+  if (c >= 51) return 'pluie';
+  return 'nuage';
 }
-function arcSoleil(lever, coucher) {
-  var W = 260, H = 70, now = Date.now() / 1000, t = (now - lever) / (coucher - lever);
-  var x0 = 8, y0 = 62, cx = W / 2, cy = -30, x1 = W - 8, y1 = 62;
-  var svg = '<svg width="100%" height="70" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
-    '<path d="M' + x0 + ' ' + y0 + ' Q' + cx + ' ' + cy + ' ' + x1 + ' ' + y1 + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="4 5"/>';
-  if (t > 0 && t < 1) {
-    var tt = Math.max(0.02, Math.min(0.98, t));
-    var px = (1 - tt) * (1 - tt) * x0 + 2 * (1 - tt) * tt * cx + tt * tt * x1;
-    var py = (1 - tt) * (1 - tt) * y0 + 2 * (1 - tt) * tt * cy + tt * tt * y1;
-    var mx = (1 - tt) * x0 + tt * cx, my = (1 - tt) * y0 + tt * cy;
-    svg += '<path d="M' + x0 + ' ' + y0 + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + '" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="12" fill="rgba(255,179,71,.25)"/>' +
-      '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="7" fill="#ffb347"/>';
-  } else {
-    svg += '<circle cx="' + (W / 2) + '" cy="40" r="6" fill="#c9d2ff" opacity=".8"/>';
+function libelle(c, jour) { if (!jour && (c === 0 || c === 1)) return c === 0 ? 'Nuit claire' : 'Peu nuageux'; return CODES[c] || ''; }
+function ambiance(c, jour) {
+  var g = genre(c, jour);
+  if (g === 'soleil' || g === 'eclaircie') return 'a-soleil';
+  if (g === 'lune' || g === 'eclaircieN') return 'a-nuit';
+  if (g === 'pluie') return 'a-pluie';
+  if (g === 'neige') return 'a-neige';
+  if (g === 'orage') return 'a-orage';
+  return 'a-nuage';
+}
+function icone(c, jour) {
+  var id = 'i' + (++NID), g = genre(c, jour), s = '';
+  var defs = '<defs>' +
+    '<radialGradient id="s' + id + '" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffc93d"/><stop offset="1" stop-color="#ff8a1f"/></radialGradient>' +
+    '<linearGradient id="c' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3dbf2"/></linearGradient>' +
+    '<linearGradient id="d' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7ebf7"/><stop offset="1" stop-color="#97a3c6"/></linearGradient>' +
+    '<linearGradient id="m' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#d8ccff"/></linearGradient>' +
+    '</defs>';
+  function soleil(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 1.55) + '" fill="#ffc23d" opacity=".22"/><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#s' + id + ')"/>'; }
+  function lune(x, y, k) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><circle cx="0" cy="0" r="20" fill="#d8ccff" opacity=".18"/><path d="M4 -14 A14 14 0 1 0 14 6 A11 11 0 0 1 4 -14 Z" fill="url(#m' + id + ')"/></g>'; }
+  function nuage(x, y, k, f) {
+    var p = '<circle cx="20" cy="36" r="11"/><circle cx="33" cy="27" r="14"/><circle cx="46" cy="37" r="10"/><rect x="11" y="35" width="44" height="13" rx="6.5"/>';
+    return '<g transform="translate(' + x + ' ' + (y + 3) + ') scale(' + k + ')" fill="rgba(0,0,0,.18)">' + p + '</g>' +
+      '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')" fill="url(#' + f + id + ')">' + p + '</g>';
   }
-  return svg + '</svg>';
+  function gouttes(col) {
+    return '<g stroke="' + col + '" stroke-width="3.2" stroke-linecap="round"><line x1="23" y1="51" x2="20" y2="58"/><line x1="33" y1="51" x2="30" y2="58"/><line x1="43" y1="51" x2="40" y2="58"/></g>';
+  }
+  if (g === 'soleil') s = soleil(32, 32, 15);
+  else if (g === 'lune') s = lune(30, 32, 1.25);
+  else if (g === 'eclaircie') s = soleil(24, 22, 11) + nuage(5, 6, 1, 'c');
+  else if (g === 'eclaircieN') s = lune(22, 20, .85) + nuage(5, 6, 1, 'c');
+  else if (g === 'nuage') s = nuage(-2, -2, .8, 'd') + nuage(6, 6, 1, 'c');
+  else if (g === 'brouillard') s = nuage(2, -2, 1, 'c') + '<g stroke="#dfe6f5" stroke-width="3" stroke-linecap="round" opacity=".85"><line x1="14" y1="52" x2="50" y2="52"/><line x1="20" y1="58" x2="44" y2="58"/></g>';
+  else if (g === 'pluie') s = nuage(2, -4, 1, 'd') + gouttes('#5ac8fa');
+  else if (g === 'neige') s = nuage(2, -4, 1, 'c') + '<g fill="#ffffff"><circle cx="22" cy="54" r="2.6"/><circle cx="32" cy="57" r="2.6"/><circle cx="42" cy="54" r="2.6"/></g>';
+  else if (g === 'orage') s = nuage(2, -4, 1, 'd') + '<path d="M34 44 L26 56 H32 L29 64 L40 50 H34 L38 44 Z" fill="#ffd60a"/>';
+  return '<svg width="100%" height="100%" viewBox="0 0 64 64">' + defs + s + '</svg>';
 }
+function ampoule(on) {
+  var id = 'b' + (++NID);
+  return '<svg class="bulb" viewBox="0 0 32 32"><defs><radialGradient id="' + id + '" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="' + (on ? '#ffd36e' : '#8a8fa8') + '"/></radialGradient></defs>' +
+    (on ? '<circle cx="16" cy="13" r="13" fill="#fff" opacity=".35"/>' : '') +
+    '<path d="M16 4a8 8 0 0 0-4.6 14.5c.8.6 1.3 1.5 1.3 2.5v1h6.6v-1c0-1 .5-1.9 1.3-2.5A8 8 0 0 0 16 4z" fill="url(#' + id + ')"/>' +
+    '<rect x="12.6" y="23.5" width="6.8" height="2.4" rx="1.2" fill="' + (on ? '#fff' : '#9aa0b8') + '"/><rect x="13.6" y="26.8" width="4.8" height="2.2" rx="1.1" fill="' + (on ? '#fff' : '#9aa0b8') + '"/></svg>';
+}
+
+/* ---------- Météo ---------- */
 function afficherMeteo(m) {
-  if (!m || m.erreur) { $('nowD').innerHTML = '<span class="err">' + esc(m ? m.erreur : 'Météo indisponible') + '</span>'; return; }
-  var a = m.actuel, c = code(a.code, a.jour), i, html = '', j0 = m.jours[0];
-  $('nowIco').innerHTML = c[0];
-  $('nowT').innerHTML = Math.round(a.temp) + '°';
-  $('nowMm').innerHTML = j0 ? '&nbsp;' + Math.round(j0.max) + '° / ' + Math.round(j0.min) + '°' : '';
-  $('nowD').innerHTML = esc(c[1]) + ' · ' + esc((DONNEES && DONNEES.ville) || '');
-  for (i = 1; i < m.jours.length && i < 4; i++) {
-    var j = m.jours[i], d = new Date(j.t * 1000), cj = code(j.code, true);
-    html += '<div class="jr"><span class="i">' + cj[0] + '</span><div class="f1"><div class="n">' + (i === 1 ? 'Demain' : maj1(JOURS[d.getDay()])) +
-      '</div><div class="d">' + esc(cj[1]) + '</div></div>' + (j.pluie ? '<span class="pl">💧' + j.pluie + '%</span>' : '') +
-      '<div class="tp">' + Math.round(j.max) + '° <span>/ ' + Math.round(j.min) + '°</span></div></div>';
+  if (!m || m.erreur) { $('hD').innerHTML = '<span class="err">' + esc(m ? m.erreur : 'Météo indisponible') + '</span>'; return; }
+  var a = m.actuel, i, html = '', j0 = m.jours[0];
+  $('meteo').className = 'carte f1 ' + ambiance(a.code, a.jour);
+  $('hIco').innerHTML = icone(a.code, a.jour);
+  $('hT').innerHTML = Math.round(a.temp) + '°';
+  $('hD').innerHTML = esc(libelle(a.code, a.jour)) + ' · ' + esc((DONNEES && DONNEES.ville) || '');
+  $('hMm').innerHTML = j0 ? '↑ ' + Math.round(j0.max) + '° &nbsp; ↓ ' + Math.round(j0.min) + '° &nbsp; ☀︎ ' + hm(new Date(j0.lever * 1000)) + ' – ' + hm(new Date(j0.coucher * 1000)) : '';
+  $('hStats').innerHTML =
+    '<div class="pill"><span>Ressenti</span><b>' + Math.round(a.ressenti) + '°</b></div>' +
+    '<div class="pill"><span>Humidité</span><b>' + (a.humidite != null ? Math.round(a.humidite) + '%' : '–') + '</b></div>' +
+    '<div class="pill"><span>Vent</span><b>' + Math.round(a.vent) + ' km/h</b></div>' +
+    '<div class="pill"><span>Pluie</span><b>' + (j0 && j0.pluie != null ? j0.pluie : 0) + '%</b></div>';
+  for (i = 1; i < m.heures.length && i < 8; i++) {
+    var hh = m.heures[i], hr = new Date(hh.t * 1000).getHours();
+    var estJour = j0 ? (hr >= new Date(j0.lever * 1000).getHours() && hr < new Date(j0.coucher * 1000).getHours()) : true;
+    html += '<div class="h"><small>' + deux(hr) + 'h</small><div class="ic">' + icone(hh.code, estJour) + '</div><b>' + Math.round(hh.temp) + '°</b></div>';
   }
-  $('jours').innerHTML = html;
-  if (j0) {
-    $('arc').innerHTML = arcSoleil(j0.lever, j0.coucher);
-    $('lev').innerHTML = 'Lever <b>' + hm(new Date(j0.lever * 1000)) + '</b>';
-    $('cou').innerHTML = 'Coucher <b>' + hm(new Date(j0.coucher * 1000)) + '</b>';
+  $('heures').innerHTML = html;
+  html = '';
+  var n = Math.min(3, m.jours.length), mn = 99, mx = -99;
+  for (i = 0; i < n; i++) { mn = Math.min(mn, m.jours[i].min); mx = Math.max(mx, m.jours[i].max); }
+  var ec = mx - mn || 1;
+  for (i = 0; i < n; i++) {
+    var j = m.jours[i], d = new Date(j.t * 1000);
+    var g = Math.round((j.min - mn) / ec * 100), w = Math.max(8, Math.round((j.max - j.min) / ec * 100));
+    if (g + w > 100) g = 100 - w;
+    html += '<div class="pj row mid"><span class="n">' + (i === 0 ? 'Auj.' : JC[d.getDay()]) + '</span><div class="ic">' + icone(j.code, true) + '</div>' +
+      '<span class="p">' + (j.pluie ? j.pluie + '%' : '') + '</span><span class="mn">' + Math.round(j.min) + '°</span>' +
+      '<span class="barre"><span style="left:' + g + '%;width:' + w + '%"></span></span><span class="mx">' + Math.round(j.max) + '°</span></div>';
   }
-  $('stats').innerHTML =
-    '<div class="st" style="border-color:#ff4d6d"><b>' + Math.round(a.ressenti) + '°</b><span>Ressenti</span></div>' +
-    '<div class="st" style="border-color:#ffb347"><b>' + (j0 && j0.pluie != null ? j0.pluie : 0) + '%</b><span>Pluie aujourd\'hui</span></div>' +
-    '<div class="st" style="border-color:#4cc3ff"><b>' + (a.humidite != null ? Math.round(a.humidite) : '–') + '%</b><span>Humidité</span></div>' +
-    '<div class="st" style="border-color:#a78bfa"><b>' + Math.round(a.vent) + ' <small style="font-size:14px">km/h</small></b><span>Vent</span></div>';
+  $('prevL').innerHTML = html;
 }
 
 /* ---------- Agenda ---------- */
@@ -433,19 +651,20 @@ function afficherAgenda(a) {
     if (!liste.length && n > 0) continue;
     var titre = n === 0 ? 'Aujourd\'hui' : n === 1 ? 'Demain' : maj1(JOURS[jour.getDay()]) + ' ' + jour.getDate() + ' ' + MC[jour.getMonth()];
     html += '<div class="jour' + (n === 0 ? ' auj' : '') + '">' + titre + '</div>';
-    if (!liste.length) html += '<div class="vide">Rien de prévu ✨</div>';
+    if (!liste.length) { html += '<div class="vide">Rien de prévu ✨</div>'; continue; }
+    html += '<div class="tl"><div class="ligne"></div>';
     for (i = 0; i < liste.length; i++) {
-      var ev = liste[i], cls = 'ev', quand;
-      if (ev.j) quand = 'Journée';
+      var ev = liste[i], cls = 'ev', quand, col = ev.col || '#a78bfa';
+      if (ev.j) quand = 'Toute la journée';
       else {
         quand = hm(new Date(ev.s)) + (ev.e > ev.s ? ' – ' + hm(new Date(ev.e)) : '');
         if (ev.e <= maintenant.getTime() && ev.e > ev.s) cls += ' passe';
-        else if (ev.s <= maintenant.getTime() && ev.e > maintenant.getTime()) cls += ' encours';
+        else if (ev.s <= maintenant.getTime() && ev.e > maintenant.getTime()) { cls += ' encours'; quand = '● Maintenant · ' + quand; }
       }
-      html += '<div class="' + cls + '"><div class="pt" style="background:' + esc(ev.col || '#888') + '"></div><div class="q">' + quand +
-        '</div><div class="f1"><div class="t">' + esc(ev.t) + '</div>' +
-        (ev.l ? '<div class="l">' + esc(ev.l) + '</div>' : '') + '</div></div>';
+      html += '<div class="' + cls + '"><span class="dot" style="background:' + esc(col) + ';box-shadow:0 0 12px ' + esc(col) + '"></span><div class="q">' + quand +
+        '</div><div class="t">' + esc(ev.t) + '</div>' + (ev.l ? '<div class="l">📍 ' + esc(ev.l) + '</div>' : '') + '</div>';
     }
+    html += '</div>';
   }
   if (a.erreurs && a.erreurs.length) html += '<div class="err">⚠︎ ' + esc(a.erreurs.join(' · ')) + '</div>';
   $('agL').innerHTML = html;
@@ -468,9 +687,9 @@ function afficherRappels(r) {
 }
 function afficherNotes(n) {
   $('notMaj').innerHTML = n && n.maj ? 'iPhone ' + ilYa(n.maj) : '';
-  var li = (n && n.liste) || [], hi = '', k;
+  var li = (n && n.liste) || [], hi = '', k, c = 0;
   for (k = li.length - 1; k >= 0; k--) {
-    hi += '<div class="noteI"><div class="f1">' + esc(li[k].t) + '</div><button onclick="cocher(\'notes\',\'' + esc(li[k].id) + '\')">✕</button></div>';
+    hi += '<div class="noteI n' + (c++ % 4) + '"><div class="f1">' + esc(li[k].t) + '</div><button onclick="cocher(\'notes\',\'' + esc(li[k].id) + '\')">✕</button></div>';
   }
   if (!n || !n.texte) { $('notL').innerHTML = hi || '<div class="vide">Touchez + pour ajouter une note</div>'; return; }
   var lignes = n.texte.split(/\r?\n/), html = '', i;
@@ -501,25 +720,26 @@ function envoyerListe(params) {
   }, function (m) { $('etat').innerHTML = '<span style="color:#ff8a8a">Pas envoyé (' + esc(m) + ')</span>'; });
 }
 
+
 /* ---------- Lumières Philips Hue ---------- */
 function afficherHue(h) {
   $('toutBloc').innerHTML = '';
   if (!h || h.erreur) { $('lumL').innerHTML = '<div class="err">' + esc(h ? h.erreur : 'Hue indisponible') + '</div>'; return; }
-  if (!h.actif) { $('lumL').innerHTML = '<div class="vide">💡 Philips Hue pas encore connecté</div>'; return; }
+  if (!h.actif) { $('lumL').innerHTML = '<div class="row mid" style="height:80px"><div style="width:46px;height:46px;margin-right:12px">' + ampoule(false) + '</div><div class="vide">Philips Hue<br>pas encore connecté</div></div>'; return; }
   var html = '<div class="grille">', i, allume = 0;
   for (i = 0; i < h.pieces.length; i++) {
     var p = h.pieces[i];
     if (p.on) allume++;
     html += '<div class="tuile c' + (i % 4) + (p.on ? ' on' : '') + '" id="pc' + i + '"><div class="in">' +
-      '<span class="etq">' + (p.on ? 'ON' : 'OFF') + '</span><span class="sw"><i></i></span>' +
-      '<button class="tg" onclick="hue(' + i + ',\'on\',' + (p.on ? 0 : 1) + ')"><span class="ic">💡</span>' +
+      '<button class="tg" onclick="hue(' + i + ',\'on\',' + (p.on ? 0 : 1) + ')">' + ampoule(p.on) +
       '<b>' + esc(p.nom) + '</b><em>' + (p.on ? (p.bri != null ? p.bri + ' %' : 'Allumé') : 'Éteint') + '</em></button>' +
-      '<div class="row ctl"><button onclick="hue(' + i + ',\'bri\',-25)">−</button><button onclick="hue(' + i + ',\'bri\',25)">+</button></div>' +
+      '<span class="sw"><i></i></span>' +
       '</div></div>';
   }
   html += '</div>';
   if (allume) $('toutBloc').innerHTML = '<button id="toutOff" onclick="hue(-1,\'on\',0)">Tout éteindre</button>';
   $('lumL').innerHTML = html;
+  if (PILE.length && PILE[PILE.length - 1][0] === 'lumieres') rendreVue(false);
 }
 function hue(idx, quoi, val) {
   if (ENVOI_HUE || !DONNEES || !DONNEES.hue || !DONNEES.hue.pieces) return;
@@ -542,6 +762,153 @@ function hue(idx, quoi, val) {
   });
 }
 
+
+/* ---------- Vues détaillées (menus) ---------- */
+var PILE = [];
+var COURT = { meteo: 'Météo', jour: 'Jour', agenda: 'Agenda', lumieres: 'Lumières', rappels: 'Rappels', notes: 'Notes' };
+function ouvrir(nom, arg) { PILE.push([nom, arg]); DERNIER_TOUCHER = Date.now(); rendreVue(true); }
+function retour() { PILE.pop(); DERNIER_TOUCHER = Date.now(); rendreVue(true); }
+function fermerVues() { PILE = []; rendreVue(true); }
+function rendreVue(haut) {
+  if (!PILE.length) { $('vue').style.display = 'none'; return; }
+  var t = PILE[PILE.length - 1], r = VUES[t[0]](t[1]);
+  $('vRetour').innerHTML = '‹ ' + (PILE.length > 1 ? COURT[PILE[PILE.length - 2][0]] : 'Accueil');
+  $('vTitre').innerHTML = r.titre;
+  var st = $('vCorps').scrollTop;
+  $('vCorps').innerHTML = r.html;
+  $('vCorps').scrollTop = haut ? 0 : st;
+  $('vue').style.display = 'block';
+}
+function nomJour(i, d) { return i === 0 ? 'Aujourd\'hui' : i === 1 ? 'Demain' : maj1(JOURS[d.getDay()]); }
+function heuresDuJour(m, j) {
+  var h = m.hj, res = [], i;
+  if (!h || !h.t) return res;
+  for (i = 0; i < h.t.length; i++) {
+    if (h.t[i] >= j.t && h.t[i] < j.t + 86400) res.push({ t: h.t[i], temp: h.temp[i], code: h.code[i], pluie: h.pluie[i], vent: h.vent ? h.vent[i] : null });
+  }
+  return res;
+}
+function courbe(hs, j) {
+  if (!hs.length) return '';
+  var W = 960, H = 170, pl = 20, pr = 20, pt = 34, pb = 26, mn = 99, mx = -99, i, pts = [], x, y;
+  for (i = 0; i < hs.length; i++) { mn = Math.min(mn, hs[i].temp); mx = Math.max(mx, hs[i].temp); }
+  if (mx - mn < 4) { mn -= 2; mx += 2; }
+  for (i = 0; i < hs.length; i++) {
+    x = pl + i * (W - pl - pr) / Math.max(1, hs.length - 1);
+    y = pt + (mx - hs[i].temp) / (mx - mn) * (H - pt - pb);
+    pts.push([x, y]);
+  }
+  var ligne = '', aire, id = 'g' + (++NID), s = '';
+  for (i = 0; i < pts.length; i++) ligne += (i ? ' L' : 'M') + pts[i][0].toFixed(1) + ' ' + pts[i][1].toFixed(1);
+  aire = ligne + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + ' Z';
+  s += '<svg width="100%" height="170" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><defs>' +
+    '<linearGradient id="a' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".55"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="l' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>' +
+    '<path d="' + aire + '" fill="url(#a' + id + ')"/><path d="' + ligne + '" fill="none" stroke="url(#l' + id + ')" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  var maintenant = Date.now() / 1000;
+  for (i = 0; i < pts.length; i += 3) {
+    s += '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="4.5" fill="#fff"/>' +
+      '<text x="' + pts[i][0].toFixed(1) + '" y="' + (pts[i][1] - 12).toFixed(1) + '" fill="#fff" font-size="15" font-weight="700" text-anchor="middle" font-family="-apple-system,Helvetica,Arial">' + Math.round(hs[i].temp) + '°</text>' +
+      '<text x="' + pts[i][0].toFixed(1) + '" y="' + (H - 6) + '" fill="rgba(255,255,255,.55)" font-size="13" font-weight="600" text-anchor="middle" font-family="-apple-system,Helvetica,Arial">' + deux(new Date(hs[i].t * 1000).getHours()) + 'h</text>';
+  }
+  for (i = 0; i < hs.length; i++) {
+    if (maintenant >= hs[i].t && maintenant < hs[i].t + 3600) s += '<line x1="' + pts[i][0].toFixed(1) + '" y1="' + pt + '" x2="' + pts[i][0].toFixed(1) + '" y2="' + (H - pb) + '" stroke="rgba(255,255,255,.5)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+  }
+  return s + '</svg>';
+}
+var VUES = {
+  meteo: function () {
+    var m = DONNEES && DONNEES.meteo;
+    if (!m || m.erreur) return { titre: 'Météo', html: '<div class="vcarte err">Météo indisponible</div>' };
+    var a = m.actuel, j0 = m.jours[0], i, html = '';
+    html += '<div class="vcarte hero row ' + ambiance(a.code, a.jour) + '"><div class="ico">' + icone(a.code, a.jour) + '</div>' +
+      '<div class="f1"><div class="gt">' + Math.round(a.temp) + '°</div><div class="ds">' + esc(libelle(a.code, a.jour)) + '</div>' +
+      '<div class="ss">Maintenant à ' + esc(DONNEES.ville || '') + (j0 ? ' · ↑ ' + Math.round(j0.max) + '° ↓ ' + Math.round(j0.min) + '°' : '') + '</div></div>' +
+      '<div class="chips row"><div class="chip"><span>Ressenti</span><b>' + Math.round(a.ressenti) + '°</b></div>' +
+      '<div class="chip"><span>Humidité</span><b>' + (a.humidite != null ? Math.round(a.humidite) + '%' : '–') + '</b></div>' +
+      '<div class="chip"><span>Vent</span><b>' + Math.round(a.vent) + ' km/h</b></div>' +
+      '<div class="chip"><span>Pluie</span><b>' + (j0 && j0.pluie != null ? j0.pluie : 0) + '%</b></div>' +
+      '<div class="chip"><span>Lever</span><b>' + (j0 ? hm(new Date(j0.lever * 1000)) : '–') + '</b></div>' +
+      '<div class="chip"><span>Coucher</span><b>' + (j0 ? hm(new Date(j0.coucher * 1000)) : '–') + '</b></div></div></div>';
+    html += '<div class="vgrille">';
+    for (i = 0; i < m.jours.length && i < 6; i++) {
+      var j = m.jours[i], d = new Date(j.t * 1000);
+      html += '<div class="jcw"><div class="jc cliq ' + ambiance(j.code, true) + '" onclick="ouvrir(\'jour\',' + i + ')">' +
+        '<div class="nm">' + nomJour(i, d) + '</div><div class="dt">' + d.getDate() + ' ' + MOIS[d.getMonth()] + '</div>' +
+        '<div class="ic">' + icone(j.code, true) + '</div><div class="dsc">' + esc(libelle(j.code, true)) + '</div>' +
+        '<div class="tt">' + Math.round(j.max) + '° <span>/ ' + Math.round(j.min) + '°</span></div>' +
+        '<div class="mt">💧 ' + (j.pluie || 0) + '%' + (j.mm ? ' · ' + (Math.round(j.mm * 10) / 10) + ' mm' : '') + (j.vent != null ? ' &nbsp; 💨 ' + Math.round(j.vent) + ' km/h' : '') + '</div>' +
+        '<div class="go">›</div></div></div>';
+    }
+    html += '</div>';
+    return { titre: '<b>Météo</b> · 6 jours', html: html };
+  },
+  jour: function (i) {
+    var m = DONNEES && DONNEES.meteo;
+    if (!m || !m.jours[i]) return { titre: 'Jour', html: '<div class="vcarte err">Données indisponibles</div>' };
+    var j = m.jours[i], d = new Date(j.t * 1000), hs = heuresDuJour(m, j), html = '', k, now = Date.now() / 1000;
+    html += '<div class="vcarte hero row ' + ambiance(j.code, true) + '"><div class="ico">' + icone(j.code, true) + '</div>' +
+      '<div class="f1"><div class="gt">' + Math.round(j.max) + '°<span style="font-size:40px;color:rgba(255,255,255,.6)"> / ' + Math.round(j.min) + '°</span></div>' +
+      '<div class="ds">' + esc(libelle(j.code, true)) + '</div><div class="ss">' + maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] + '</div></div>' +
+      '<div class="chips row"><div class="chip"><span>Pluie</span><b>' + (j.pluie || 0) + '%</b></div>' +
+      '<div class="chip"><span>Quantité</span><b>' + (j.mm != null ? (Math.round(j.mm * 10) / 10) + ' mm' : '–') + '</b></div>' +
+      '<div class="chip"><span>Vent max</span><b>' + (j.vent != null ? Math.round(j.vent) + ' km/h' : '–') + '</b></div>' +
+      '<div class="chip"><span>Indice UV</span><b>' + (j.uv != null ? Math.round(j.uv) : '–') + '</b></div>' +
+      '<div class="chip"><span>Lever</span><b>' + hm(new Date(j.lever * 1000)) + '</b></div>' +
+      '<div class="chip"><span>Coucher</span><b>' + hm(new Date(j.coucher * 1000)) + '</b></div></div></div>';
+    if (hs.length) {
+      html += '<div class="vcarte graph">' + courbe(hs, j) + '</div><div class="vcarte"><div class="hgr">';
+      for (k = 0; k < hs.length; k++) {
+        var h = hs[k], hr = new Date(h.t * 1000).getHours(), estJour = h.t >= j.lever - 1800 && h.t < j.coucher;
+        html += '<div class="hc' + (now >= h.t && now < h.t + 3600 ? ' now' : '') + '"><div class="in"><small>' + deux(hr) + 'h</small><div class="ic">' + icone(h.code, estJour) + '</div>' +
+          '<b>' + Math.round(h.temp) + '°</b><em>💧 ' + (h.pluie || 0) + '%</em>' + (h.vent != null ? '<i>' + Math.round(h.vent) + ' km/h</i>' : '') + '</div></div>';
+      }
+      html += '</div></div>';
+    } else {
+      html += '<div class="vcarte vide">Le détail heure par heure arrive à la prochaine mise à jour.</div>';
+    }
+    return { titre: '<b>' + nomJour(i, d) + '</b> · ' + d.getDate() + ' ' + MOIS[d.getMonth()], html: html };
+  },
+  agenda: function () {
+    var sauve = $('agL').innerHTML, html;
+    afficherAgenda(DONNEES && DONNEES.agenda); html = $('agL').innerHTML; $('agL').innerHTML = sauve;
+    return { titre: '<b>Agenda</b> · 7 jours', html: '<div class="vcarte agv">' + html + '</div>' };
+  },
+  lumieres: function () {
+    var h = DONNEES && DONNEES.hue, html = '', i;
+    if (h && h.actif && h.pieces) {
+      html += '<div class="vgrille">';
+      for (i = 0; i < h.pieces.length; i++) {
+        var p = h.pieces[i];
+        html += '<div class="lgv"><div class="tuile c' + (i % 4) + (p.on ? ' on' : '') + '" id="pc' + i + '"><div class="in">' +
+          '<button class="tg" onclick="hue(' + i + ',\'on\',' + (p.on ? 0 : 1) + ')">' + ampoule(p.on) +
+          '<b>' + esc(p.nom) + '</b><em>' + (p.on ? (p.bri != null ? p.bri + ' %' : 'Allumé') : 'Éteint') + '</em></button><span class="sw"><i></i></span>' +
+          '<div class="row ctl"><button onclick="hue(' + i + ',\'bri\',-25)">−</button><button onclick="hue(' + i + ',\'bri\',25)">+</button></div></div></div></div>';
+      }
+      html += '</div>';
+    } else {
+      html += '<div class="vcarte row mid"><div style="width:70px;height:70px;margin-right:18px">' + ampoule(false) + '</div><div class="f1 info"><b>Philips Hue</b> n\'est pas encore connecté.<br>Dès qu\'il le sera, chaque pièce apparaîtra ici : un toucher pour allumer ou éteindre, − / + pour l\'intensité.</div></div>';
+    }
+    html += '<div class="vcarte info"><b>LSC Smart Connect</b> · bientôt : tes appareils LSC apparaîtront ici aussi.</div>';
+    return { titre: '<b>Lumières</b> & appareils', html: html };
+  },
+  rappels: function () {
+    var sauve = $('rapL').innerHTML, html;
+    afficherRappels(DONNEES && DONNEES.rappels); html = $('rapL').innerHTML; $('rapL').innerHTML = sauve;
+    return { titre: '<b>Rappels</b>', html: '<button class="ajout" onclick="ajouter(\'rappels\')">+ Nouveau rappel</button><div class="vcarte bigrap">' + html + '</div>' };
+  },
+  notes: function () {
+    var n = DONNEES && DONNEES.notes, li = (n && n.liste) || [], html = '<button class="ajout" onclick="ajouter(\'notes\')">+ Nouvelle note</button><div class="vgrille">', k, c = 0;
+    for (k = li.length - 1; k >= 0; k--) {
+      html += '<div class="pnw"><div class="noteI n' + (c++ % 4) + '"><div class="f1">' + esc(li[k].t) + '</div><button onclick="cocher(\'notes\',\'' + esc(li[k].id) + '\')">✕</button></div></div>';
+    }
+    html += '</div>';
+    if (!li.length && !(n && n.texte)) html += '<div class="vcarte vide">Aucune note pour l\'instant.</div>';
+    if (n && n.texte) html += '<div class="vcarte" id="notes"><div class="txt">' + esc(n.texte) + '</div></div>';
+    return { titre: '<b>Notes</b>', html: html };
+  }
+};
+
 /* ---------- Tout afficher ---------- */
 function afficher() {
   var d = DONNEES;
@@ -552,6 +919,7 @@ function afficher() {
   afficherNotes(d.notes);
   afficherHue(d.hue);
   majProchain();
+  if (PILE.length) rendreVue(false);
   $('etat').innerHTML = 'Mis à jour à ' + hm(new Date(DERNIER_OK || d.heure)) + ' · ' + esc(d.ville || '');
 }
 
@@ -566,7 +934,7 @@ tic();
 setInterval(tic, 5000);
 charger();
 setInterval(charger, 5 * 60000);
-setInterval(function () { if (DONNEES) { afficherAgenda(DONNEES.agenda); if (DONNEES.meteo && DONNEES.meteo.jours && DONNEES.meteo.jours[0]) $('arc').innerHTML = arcSoleil(DONNEES.meteo.jours[0].lever, DONNEES.meteo.jours[0].coucher); } }, 60000);
+setInterval(function () { if (DONNEES) afficherAgenda(DONNEES.agenda); }, 60000);
 setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() < 6 && Date.now() - DEBUT > 3600000) location.reload(); }, 5 * 60000);
 </script>
 </body>
