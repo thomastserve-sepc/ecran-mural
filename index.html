@@ -172,6 +172,22 @@ svg{display:block}
 .hc i{display:block;font-style:normal;font-size:10px;color:rgba(255,255,255,.5)}
 .vw{width:25%;padding:0 7px 14px}
 .vw .t{position:relative;height:170px}
+/* page Lumières : tuiles plus grandes */
+.vl{width:33.333%}
+.vl .t{height:236px;padding:18px 20px}
+.vl .ico{width:42px;height:42px;border-radius:21px}
+.vl .tt{font-size:12px}.vl .tt b{font-size:18px;margin-top:2px}
+.optI{display:none}
+.vl .src.opt{top:14px;right:14px;width:48px;height:48px;padding:0;border-radius:24px}
+.vl .optT{display:none}
+.vl .optI{display:block;width:26px;height:26px;margin:11px}
+.vl .optI svg{width:26px;height:26px}
+.vl .tt{padding-right:56px}
+.vl .lum .lb{font-size:13px;margin-top:20px}.vl .lum .lb b{font-size:17px}
+.vl .slide{height:44px}.vl .slide .tr,.vl .slide .fill{top:14px;height:16px;border-radius:8px}.vl .slide .knob{top:7px;width:30px;height:30px;margin-left:-15px;border-radius:15px}
+.vl .lctl{left:20px;bottom:20px}.vl .lctl button{width:54px;height:48px;border-radius:14px;font-size:24px;line-height:46px;margin-right:10px}
+.vl .pwr{right:18px;bottom:16px;width:68px;height:68px;border-radius:34px;line-height:68px;font-size:30px}
+.vl .lum .etat{font-size:32px;margin-top:24px}
 .vw2{width:50%;padding:0 7px 14px}
 .bigrap .rap{font-size:20px;padding:13px 4px}
 .bigrap .rap i{width:28px;height:28px;border-radius:14px;margin-right:16px}
@@ -599,7 +615,7 @@ function lumieres() {
 function tuileLum(l, k) {
   var h = (l.on ? '<div class="glow"></div>' : '') +
     '<div class="tt row mid" style="position:relative"' + (l.src === 'Hue' ? ' onclick="ouvrirLampe(' + k + ')"' : '') + '><div class="ico">' + svg('ampoule', l.on ? '#ffb26b' : '#fff') + '</div><div class="f1">Lumière<b>' + esc(l.nom) + '</b></div></div>' +
-    (l.src === 'Hue' ? '<span class="src opt" onclick="ouvrirLampe(' + k + ')">Réglages ›</span>' : '<span class="src">' + l.src + '</span>');
+    (l.src === 'Hue' ? '<span class="src opt" onclick="ouvrirLampe(' + k + ')"><b class="optT">Réglages ›</b><i class="optI">' + svg('reglages') + '</i></span>' : '<span class="src">' + l.src + '</span>');
   if (l.on) {
     var b = l.bri != null ? l.bri : 100;
     h += '<div class="lb" style="position:relative">Luminosité <b>' + b + '%</b></div><div class="slide" onclick="glisser(event,this,' + k + ')"><div class="tr"></div><div class="fill" style="width:' + b + '%"></div><div class="knob" style="left:' + b + '%"></div></div>';
@@ -928,7 +944,7 @@ var VUES = {
     for (i = 0; i < L.length; i++) {
       if (piece && L[i].piece !== piece) continue;
       n++;
-      html += '<div class="vw"><div class="t lum ' + (L[i].on ? 'on' : 'off') + '" id="l' + i + '">' + tuileLum(L[i], i) + '</div></div>';
+      html += '<div class="vw vl"><div class="t lum ' + (L[i].on ? 'on' : 'off') + '" id="l' + i + '">' + tuileLum(L[i], i) + '</div></div>';
     }
     html += '</div>';
     var hue = DONNEES && DONNEES.hue, lsc = DONNEES && DONNEES.lsc;
