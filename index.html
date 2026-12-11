@@ -1173,6 +1173,29 @@ function afficher() {
   if (d) $('etat').innerHTML = 'Mis à jour à ' + hm(new Date(DERNIER_OK || d.heure)) + ' · ' + esc(d.ville || '');
 }
 
+/* ---------- Mise à jour automatique ---------- */
+/* À chaque publication : changer VERSION. L'écran vérifie toutes les 10 min et se recharge tout seul. */
+var VERSION = '2026-12-12a', NOUVELLE = '';
+function verifierVersion() {
+  try {
+    var x = new XMLHttpRequest();
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) return;
+      var m = new RegExp('var VERS' + 'ION = \'([^\']+)\'').exec(x.responseText || '');
+      if (m && m[1] !== VERSION) NOUVELLE = m[1];
+    };
+    x.open('GET', location.pathname.replace(/[^\/]*$/, '') + 'index.html?nc=' + Date.now(), true);
+    x.send();
+  } catch (e) {}
+}
+function rechargerSiNouvelle() {
+  if (!NOUVELLE || Date.now() - DERNIER_TOUCHER < 120000 || MINU.fin) return;
+  location.replace(location.pathname.replace(/[^\/]*$/, '') + '?v=' + encodeURIComponent(NOUVELLE) + location.hash);
+}
+setTimeout(verifierVersion, 30000);
+setInterval(verifierVersion, 10 * 60000);
+setInterval(rechargerSiNouvelle, 60000);
+
 /* ---------- Démarrage ---------- */
 var DEBUT = Date.now();
 lireReglages();
