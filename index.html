@@ -108,6 +108,7 @@ svg{display:block}
 .sp .pochette svg{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;opacity:.9}
 .sp .tit{font-size:15px;font-weight:700;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp .art{font-size:12px;color:rgba(255,255,255,.6)}
+.vw2 .sp .pochette{height:250px}
 .sp .barre{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:10px;position:relative}
 .sp .barre i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#1ed760}
 .sp .cmd{margin-top:10px;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
@@ -620,16 +621,31 @@ function tuileScenes() {
 function tuileSpotify() {
   var s = DONNEES && DONNEES.spotify, ok = s && s.actif, p = ok && s.lecture;
   var h = '<div class="tt row mid"><div class="ico">' + svg('spotify') + '</div><div class="f1">Spotify<b>' + (p && p.appareil ? esc(p.appareil) : 'Musique') + '</b></div></div>' +
-    '<div class="pochette">' + (p && p.image ? '<img src="' + esc(p.image) + '" style="width:100%;height:100%;object-fit:cover">' : svg('musique')) + '</div>' +
+    '<div class="pochette">' + (p && p.image ? '<div style="width:100%;height:100%;background-image:url(' + esc(p.image) + ');background-size:cover;background-position:center"></div>' : svg('musique')) + '</div>' +
     '<div class="tit">' + (p ? esc(p.titre) : (ok ? 'Rien en lecture' : 'Spotify pas encore connecté')) + '</div><div class="art">' + (p ? esc(p.artiste) : (ok ? 'Lancez une musique' : 'Touchez « Musique » à gauche')) + '</div>' +
     '<div class="barre"><i style="width:' + (p && p.duree ? Math.round(p.pos / p.duree * 100) : 0) + '%"></i></div>' +
     '<div class="cmd row mid"><button onclick="spotify(\'prec\')">⏮</button><button class="pl" onclick="spotify(\'' + (p && p.joue ? 'pause' : 'lecture') + '\')">' + (p && p.joue ? '❚❚' : '▶') + '</button><button onclick="spotify(\'suiv\')">⏭</button></div>';
   return h;
 }
-function spotify(c) {
+var ENVOI_SP = false;
+function spotify(c, extra) {
   if (!(DONNEES && DONNEES.spotify && DONNEES.spotify.actif)) { ouvrir('musique'); return; }
-  jsonp(CFG.u, CFG.k, 'a=spotify&c=' + c, function (d) { if (d.ok && d.spotify) { DONNEES.spotify = d.spotify; afficher(); } }, function () {});
+  if (ENVOI_SP && c !== 'etat') return;
+  if (c !== 'etat') ENVOI_SP = true;
+  jsonp(CFG.u, CFG.k, 'a=spotify&cmd=' + c + (extra || ''), function (d) {
+    if (c !== 'etat') ENVOI_SP = false;
+    if (d.ok && d.spotify) { DONNEES.spotify = d.spotify; afficher(); }
+    else if (c !== 'etat') $('etat').innerHTML = 'Spotify : ' + esc(d.erreur || 'erreur');
+  }, function () { if (c !== 'etat') ENVOI_SP = false; });
 }
+function spVolume(delta) {
+  var s = DONNEES && DONNEES.spotify, v = s && s.lecture && s.lecture.vol;
+  if (v == null) { var i, a = (s && s.appareils) || []; for (i = 0; i < a.length; i++) if (a[i].actif) v = a[i].vol; }
+  spotify('vol', '&v=' + Math.max(0, Math.min(100, (v || 0) + delta)));
+}
+setInterval(function () {
+  if (DONNEES && DONNEES.spotify && DONNEES.spotify.actif && $('amb').style.display !== 'block') spotify('etat');
+}, 30000);
 function tuileRappels() {
   var r = DONNEES && DONNEES.rappels, li = (r && r.liste) || [], h = '<div class="h2">Rappels</div><button class="plus" onclick="ajouter(\'rappels\')">+</button>', i, n = 0;
   for (i = li.length - 1; i >= 0 && n < 6; i--, n++) h += '<div class="rap ipad row mid"><i onclick="cocher(\'rappels\',\'' + esc(li[i].id) + '\')"></i><div class="f1">' + esc(li[i].t) + '</div></div>';
@@ -839,8 +855,11 @@ var VUES = {
   musique: function () {
     var s = DONNEES && DONNEES.spotify, html = '<div class="row"><div class="vw2"><div class="t sp' + (s && s.actif ? '' : ' off') + '" style="position:relative;height:420px">' + tuileSpotify().replace('height:118px', 'height:250px') + '</div></div><div class="vw2">';
     if (s && s.actif && s.appareils) {
-      html += '<div class="vcarte"><div class="h2">Appareils</div>';
-      for (var i = 0; i < s.appareils.length; i++) html += '<div class="rap row mid"><i style="border-color:' + (s.appareils[i].actif ? '#1ed760' : 'rgba(255,255,255,.3)') + '"></i>' + esc(s.appareils[i].nom) + '</div>';
+      var vol = s.lecture && s.lecture.vol;
+      html += '<div class="vcarte"><div class="h2">Volume' + (vol != null ? '<small>' + vol + ' %</small>' : '') + '</div><div class="row" style="margin:10px -4px 0"><div class="scb" style="width:50%"><button style="height:56px;font-size:24px" onclick="spVolume(-10)">−</button></div><div class="scb" style="width:50%"><button style="height:56px;font-size:24px" onclick="spVolume(10)">+</button></div></div></div>';
+      html += '<div class="vcarte"><div class="h2">Écouter sur<small>touchez un appareil</small></div>';
+      for (var i = 0; i < s.appareils.length; i++) html += '<div class="amp row mid" onclick="spotify(\'appareil\',\'&id=' + esc(s.appareils[i].id) + '\')"><div class="f1"><b' + (s.appareils[i].actif ? ' style="color:#1ed760"' : '') + '>' + esc(s.appareils[i].nom) + '</b><small>' + (s.appareils[i].actif ? 'En cours d\'écoute' : esc(s.appareils[i].type || '')) + '</small></div></div>';
+      if (!s.appareils.length) html += '<div class="vide">Aucun appareil allumé. Ouvrez Spotify sur le téléphone, l\'ordinateur ou la TV.</div>';
       html += '</div>';
     } else html += '<div class="vcarte info"><b>Spotify</b> — pas encore connecté.<br><br>Il faut un compte <b>Spotify Premium</b> et créer une petite « app » gratuite sur le site développeur de Spotify. Ensuite : titre en cours, pochette, lecture/pause, suivant, précédent, et choix de l\'appareil (enceinte, téléphone…).</div>';
     return { titre: '<b>Musique</b> · Spotify', html: html + '</div></div>' };
