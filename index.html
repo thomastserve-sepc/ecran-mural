@@ -333,6 +333,7 @@ svg{display:block}
 /* Écran mural « Maison » — compatible iPad 2 (iOS 9) : JavaScript ES5 uniquement */
 var PRENOM = 'Thomas';
 var CFG = { u: '', k: '' };
+var U_DEFAUT = 'https://script.google.com/macros/s/AKfycbzWFglyEpqlAJFdL9Cr-hXtOqvE9zKkRipKCSS0jIo6rVB93vk6x3RAmNrzcTGlgMZfDA/exec';
 var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 var JC = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -391,7 +392,7 @@ function lienComplet(u, k) {
   return location.href.split('#')[0] + '#u=' + encodeURIComponent(u) + '&k=' + encodeURIComponent(k);
 }
 function ouvrirReglages() {
-  $('rU').value = CFG.u; $('rK').value = CFG.k; $('reglMsg').innerHTML = '';
+  $('rU').value = CFG.u || U_DEFAUT; $('rK').value = CFG.k; $('reglMsg').innerHTML = '';
   majLien();
   $('regl').style.display = 'block';
 }
@@ -1175,7 +1176,7 @@ function afficher() {
 
 /* ---------- Mise à jour automatique ---------- */
 /* À chaque publication : changer VERSION. L'écran vérifie toutes les 10 min et se recharge tout seul. */
-var VERSION = '2026-12-12a', NOUVELLE = '';
+var VERSION = '2026-12-12b', NOUVELLE = '';
 function verifierVersion() {
   try {
     var x = new XMLHttpRequest();
