@@ -257,7 +257,7 @@ svg{display:block}
 
 <div id="vue"><div id="vTete" class="row"><button id="vRetour" onclick="retour()">‹ Accueil</button><div id="vTitre" class="f1"></div></div><div id="vCorps"></div></div>
 <div id="alerte" onclick="this.style.display='none'">⏰ Minuteur terminé<br><span style="font-size:24px;font-weight:500">Touchez pour fermer</span></div>
-<div id="amb" onclick="sortirAmb()"><div id="ambBox"></div></div>
+<div id="amb"><div id="ambBox"></div></div>
 
 <div id="regl">
   <h1>Réglages de l'écran mural</h1>
@@ -504,7 +504,7 @@ function secondesLED() {
   var sec = new Date().getSeconds(), i, a;
   for (i = 0; i < 60; i++) { a = $('sc' + i); if (!a) return; a.className = i <= sec ? 'dt sec on' : 'dt sec'; }
 }
-setInterval(secondesLED, 1000);
+
 function majAmb(d, nuit) {
   var cle = hm(d) + (DONNEES && DONNEES.meteo && DONNEES.meteo.actuel ? DONNEES.meteo.actuel.temp : '');
   if (cle !== LED_MIN || !$('ambH')) { LED_MIN = cle; $('ambBox').innerHTML = horlogeLED(d); }
@@ -524,7 +524,16 @@ function tic() {
   if (veille) secondesLED();
 }
 function sortirAmb() { DERNIER_TOUCHER = Date.now(); tic(); }
-function toucher() { DERNIER_TOUCHER = Date.now(); }
+function enVeille() { return $('amb').style.display === 'block'; }
+var A_RENDRE = false;
+function toucher(e) {
+  DERNIER_TOUCHER = Date.now();
+  if (!enVeille()) return;
+  /* réveil immédiat dès que le doigt touche l'écran */
+  $('amb').style.display = 'none';
+  if (e && e.preventDefault) e.preventDefault();
+  setTimeout(function () { if (A_RENDRE) { A_RENDRE = false; afficher(); } tic(); }, 30);
+}
 
 /* ---------- Lumières (Hue + LSC) ---------- */
 function lumieres() {
@@ -1042,6 +1051,7 @@ COURT.semaine = 'Semaine';
 
 /* ---------- Tout afficher ---------- */
 function afficher() {
+  if (enVeille()) { A_RENDRE = true; return; }
   var d = DONNEES;
   $('bHue').className = d && d.hue && d.hue.actif ? 'ok' : '';
   $('bLsc').className = d && d.lsc && d.lsc.actif ? 'ok' : '';
@@ -1064,7 +1074,7 @@ tic();
 setInterval(tic, 5000);
 charger();
 setInterval(charger, 5 * 60000);
-setInterval(function () { if (DONNEES && !PILE.length) rendreAccueil(); }, 60000);
+setInterval(function () { if (DONNEES && !PILE.length && !enVeille()) rendreAccueil(); }, 60000);
 setInterval(function () { var d = new Date(); if (d.getHours() === 4 && d.getMinutes() < 6 && Date.now() - DEBUT > 3600000) location.reload(); }, 5 * 60000);
 </script>
 </body>
