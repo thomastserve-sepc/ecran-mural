@@ -35,6 +35,10 @@ svg{display:block}
 .badge{height:30px;line-height:30px;padding:0 12px;border-radius:15px;font-size:12px;font-weight:600;margin-left:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
 .badge i{display:inline-block;width:7px;height:7px;border-radius:4px;margin-right:6px;vertical-align:1px;background:#6b6b70}
 .badge i.ok{background:#30d158}
+.badge i.lv{background:#ff8a3d}
+#bLv.run{background:rgba(255,138,61,.18);border-color:rgba(255,138,61,.45)}
+#bLv.fini{background:rgba(48,209,88,.16);border-color:rgba(48,209,88,.45)}
+#hLv{position:absolute;left:72px;right:50px;top:684px;font-size:20px;color:#ff8a3d;white-space:nowrap;overflow:hidden}
 #onglets{height:44px;margin-top:2px;overflow:hidden;white-space:nowrap}
 .og{display:inline-block;height:30px;line-height:30px;padding:0 14px;border-radius:15px;font-size:13px;font-weight:600;color:rgba(255,255,255,.6);margin-right:4px}
 .og.on{color:#fff;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
@@ -298,7 +302,7 @@ svg{display:block}
   <div id="main">
     <div id="tete" class="row mid">
       <div class="f1"><div id="salut"></div><div id="sous"></div></div>
-      <div id="badges" class="row mid"><div id="heureT">--:--</div><div class="badge"><i id="bHue"></i>Hue</div><div class="badge"><i id="bLsc"></i>LSC</div><div class="badge"><i id="bSp"></i>Spotify</div></div>
+      <div id="badges" class="row mid"><div id="heureT">--:--</div><div class="badge" id="bLv" style="display:none"><i id="bLvI"></i><span id="bLvT"></span></div><div class="badge"><i id="bHue"></i>Hue</div><div class="badge"><i id="bLsc"></i>LSC</div><div class="badge"><i id="bSp"></i>Spotify</div></div>
     </div>
     <div id="onglets"></div>
     <div id="grille"></div>
@@ -579,13 +583,38 @@ function prochainRdv() {
   }
   return '';
 }
+/* ---------- Lave-vaisselle (Home Connect) ---------- */
+function texteLv() {
+  var d = DONNEES && DONNEES.lavevaisselle, n;
+  if (!d || !d.actif || !d.connecte) return null;
+  if (d.etat === 'Run') {
+    if (d.fin) { n = Math.max(1, Math.round((d.fin - Date.now()) / 60000)); return { t: 'encore ' + (n >= 60 ? Math.floor(n / 60) + ' h ' + deux(n % 60) : n + ' min'), c: 'run' }; }
+    return { t: 'en cours', c: 'run' };
+  }
+  if (d.etat === 'DelayedStart') return { t: d.debut ? 'départ à ' + hm(new Date(d.debut)) : 'départ différé', c: 'run' };
+  if (d.etat === 'Pause') return { t: 'en pause', c: 'run' };
+  if (d.etat === 'Finished') return { t: 'terminé ✓', c: 'fini' };
+  return null;
+}
+function majLv() {
+  var x = texteLv(), b = $('bLv');
+  if (!b) return;
+  if (!x) { b.style.display = 'none'; return; }
+  b.style.display = '';
+  b.className = 'badge ' + x.c;
+  $('bLvI').className = x.c === 'fini' ? 'ok' : 'lv';
+  $('bLvT').innerHTML = 'Vaisselle · ' + esc(x.t);
+}
 var STYLE_VEILLE = 'H';
 function horlogeH(d) {
   var M = DONNEES && DONNEES.meteo, a = M && M.actuel, h = '', rdv = '', i, j, jd, jrs = '';
   try { rdv = prochainRdv(); } catch (e) {}
   h += '<div id="hG"><div id="hHaut">MAISON</div><div id="hH">' + hm(d) + '</div>' +
     '<div id="hDate">' + esc((JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]).toUpperCase()) + '</div>' +
-    (rdv ? '<div id="hRdv"><small>PROCHAIN RENDEZ-VOUS</small>' + rdv.replace('<b>', '<b>') + '</div>' : '') + '</div>';
+    (rdv ? '<div id="hRdv"><small>PROCHAIN RENDEZ-VOUS</small>' + rdv.replace('<b>', '<b>') + '</div>' : '');
+  var lv = texteLv();
+  if (lv) h += '<div id="hLv">Lave-vaisselle · ' + esc(lv.t) + '</div>';
+  h += '</div>';
   h += '<div id="hD">' + montagnes();
   if (a) {
     if (M.jours) for (i = 1; i < M.jours.length && i < 3; i++) { j = M.jours[i]; jd = new Date(j.t * 1000); jrs += (jrs ? ' · ' : '') + JC[jd.getDay()].toUpperCase() + ' ' + Math.round(j.max) + '°'; }
@@ -630,6 +659,7 @@ function tic() {
   $('salut').innerHTML = salutation(d.getHours()) + ', ' + PRENOM + '<span>MAISON</span>';
   $('sous').innerHTML = maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] + ' · Semaine ' + semaine(d);
   majMinuteur();
+  majLv();
   var veille = Date.now() - DERNIER_TOUCHER > VEILLE_APRES && $('regl').style.display !== 'block' && !MINU.fin;
   if (veille) { majAmb(d, h >= 22.5 || h < 6.5); if (PILE.length) fermerVues(); }
   $('amb').style.display = veille ? 'block' : 'none';
@@ -1167,7 +1197,9 @@ function afficher() {
   var d = DONNEES;
   $('bHue').className = d && d.hue && d.hue.actif ? 'ok' : '';
   $('bLsc').className = d && d.lsc && d.lsc.actif ? 'ok' : '';
+  $('bLsc').parentNode.style.display = d && d.lsc && d.lsc.actif ? '' : 'none';
   $('bSp').className = d && d.spotify && d.spotify.actif ? 'ok' : '';
+  majLv();
   rendreNav();
   rendreAccueil();
   if (PILE.length) rendreVue(false);
@@ -1176,7 +1208,7 @@ function afficher() {
 
 /* ---------- Mise à jour automatique ---------- */
 /* À chaque publication : changer VERSION. L'écran vérifie toutes les 10 min et se recharge tout seul. */
-var VERSION = '2026-12-12b', NOUVELLE = '';
+var VERSION = '2026-12-12c', NOUVELLE = '';
 function verifierVersion() {
   try {
     var x = new XMLHttpRequest();
