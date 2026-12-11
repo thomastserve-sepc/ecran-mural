@@ -525,13 +525,15 @@ function motsAllumes(d) {
   return o;
 }
 function prochainRdv() {
-  var l = evenements(2), now = Date.now(), auj = new Date().getDate(), i, e;
+  var l = evenements(8), now = Date.now(), t0 = new Date(), i, e, n;
+  t0 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime();
   for (i = 0; i < l.length; i++) {
     e = l[i].e;
     if (e.j || e.s < now) continue;
     var t = e.t || '';
     if (t.length > 26) t = t.substring(0, 25) + '…';
-    return (l[i].d.getDate() === auj ? '' : 'Demain ') + '<b>' + hm(new Date(e.s)) + '</b> ' + esc(t);
+    n = Math.round((l[i].d.getTime() - t0) / 86400000);
+    return (n === 0 ? '' : (n === 1 ? 'Demain ' : JC[l[i].d.getDay()] + ' ' + l[i].d.getDate() + ' ')) + '<b>' + hm(new Date(e.s)) + '</b> ' + esc(t);
   }
   return '';
 }
