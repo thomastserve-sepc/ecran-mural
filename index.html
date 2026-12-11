@@ -218,6 +218,22 @@ svg{display:block}
 #mBas{position:absolute;right:84px;top:660px;text-align:right;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:22px;color:#8a8a8a}
 #mBas b{color:#fff;font-weight:400}
 #mT{font-size:52px;font-weight:300;letter-spacing:-1px;margin-right:6px}
+/* veille H : écran partagé */
+#hG{position:absolute;left:0;top:0;width:600px;height:768px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+#hHaut{position:absolute;left:72px;top:70px;font-size:18px;font-weight:700;letter-spacing:6px;color:#ff8a3d}
+#hH{position:absolute;left:60px;top:190px;font-size:190px;font-weight:200;letter-spacing:-8px;line-height:190px;color:#fff}
+#hDate{position:absolute;left:72px;top:400px;font-size:24px;letter-spacing:3px;color:#8a8a8a}
+#hRdv{position:absolute;left:72px;right:50px;top:560px;padding-top:24px;border-top:1px solid #262626;font-size:24px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hRdv small{display:block;font-size:14px;letter-spacing:3px;color:#666;margin-bottom:10px}
+#hRdv b{color:#ff8a3d;font-weight:400}
+#hD{position:absolute;left:600px;top:-20px;width:444px;height:808px;overflow:hidden;background:#14233f;text-align:center;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+#hD .mont{top:auto;bottom:0;height:240px}
+#hIc{position:absolute;left:132px;top:140px;width:160px;height:160px}
+#hIc svg{width:160px;height:160px}
+#hT{position:absolute;left:0;right:20px;top:320px;font-size:130px;font-weight:200;letter-spacing:-4px;line-height:130px;color:#fff}
+#hL{position:absolute;left:0;right:20px;top:465px;font-size:22px;color:#c5d3ee}
+#hJ{position:absolute;left:0;right:20px;top:520px;font-size:18px;letter-spacing:2px;color:#9fb1d0}
+#hV{position:absolute;left:0;right:20px;bottom:60px;font-size:15px;letter-spacing:3px;color:#c5d3ee}
 /* réglages */
 #regl{position:absolute;top:0;left:0;right:0;bottom:0;background:#121114;z-index:9;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:34px 44px}
 #regl h1{font-size:30px;font-weight:300;margin-bottom:20px}
@@ -553,7 +569,23 @@ function prochainRdv() {
   }
   return '';
 }
+var STYLE_VEILLE = 'H';
+function horlogeH(d) {
+  var M = DONNEES && DONNEES.meteo, a = M && M.actuel, h = '', rdv = '', i, j, jd, jrs = '';
+  try { rdv = prochainRdv(); } catch (e) {}
+  h += '<div id="hG"><div id="hHaut">MAISON</div><div id="hH">' + hm(d) + '</div>' +
+    '<div id="hDate">' + esc((JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]).toUpperCase()) + '</div>' +
+    (rdv ? '<div id="hRdv"><small>PROCHAIN RENDEZ-VOUS</small>' + rdv.replace('<b>', '<b>') + '</div>' : '') + '</div>';
+  h += '<div id="hD">' + montagnes();
+  if (a) {
+    if (M.jours) for (i = 1; i < M.jours.length && i < 3; i++) { j = M.jours[i]; jd = new Date(j.t * 1000); jrs += (jrs ? ' · ' : '') + JC[jd.getDay()].toUpperCase() + ' ' + Math.round(j.max) + '°'; }
+    h += '<div id="hIc">' + icone(a.code, a.jour) + '</div><div id="hT">' + Math.round(a.temp) + '°</div>' +
+      '<div id="hL">' + esc(libelle(a.code, a.jour)) + '</div>' + (jrs ? '<div id="hJ">' + jrs + '</div>' : '');
+  }
+  return h + '<div id="hV">' + esc((DONNEES && DONNEES.ville || '').toUpperCase()) + '</div></div>';
+}
 function horlogeLED(d) {
+  if (STYLE_VEILLE === 'H') return horlogeH(d);
   var m = DONNEES && DONNEES.meteo && DONNEES.meteo.actuel, o = motsAllumes(d), g = '', r, i, w, cls, rdv = '';
   for (r = 0; r < MOTS.length; r++) {
     g += '<div>';
@@ -577,7 +609,7 @@ function secondesLED() {
 
 function majAmb(d, nuit) {
   var cle = hm(d) + (DONNEES && DONNEES.meteo && DONNEES.meteo.actuel ? DONNEES.meteo.actuel.temp : '');
-  if (cle !== LED_MIN || !$('mGrille')) { LED_MIN = cle; $('ambBox').innerHTML = horlogeLED(d); }
+  if (cle !== LED_MIN || !($('mGrille') || $('hG'))) { LED_MIN = cle; $('ambBox').innerHTML = horlogeLED(d); }
   var mi = d.getMinutes(), dx = ((mi * 37) % 21) - 10, dy = ((mi * 53) % 17) - 8, k = Math.min(window.innerWidth / 1024, window.innerHeight / 768), tr = 'translate(' + dx + 'px,' + dy + 'px) scale(' + k.toFixed(3) + ')';
   $('ambBox').style.webkitTransform = tr; $('ambBox').style.transform = tr;
   $('amb').className = nuit ? 'nuit' : '';
