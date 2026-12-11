@@ -192,6 +192,16 @@ svg{display:block}
 #ambH span{margin:0 6px}
 #ledTxt{position:absolute;left:0;right:0;top:500px;text-align:center;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:46px;font-weight:700;color:#fff}
 #amb.nuit #ambBox{opacity:.45}
+/* veille : horloge en mots */
+#mHaut{position:absolute;left:84px;top:62px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:20px;letter-spacing:6px;color:#ff8a3d}
+#mGrille{position:absolute;left:80px;right:50px;top:112px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:60px;line-height:77px;font-weight:700;letter-spacing:3px;color:#1c1c1e;white-space:nowrap}
+#mGrille b{font-weight:inherit}
+#mGrille .mi{color:#fff;font-weight:200}
+#mGrille .mh{color:#fff}
+#mGrille .mm{color:#ff8a3d;font-weight:300}
+#mBas{position:absolute;right:84px;top:660px;text-align:right;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:22px;color:#8a8a8a}
+#mBas b{color:#fff;font-weight:400}
+#mT{font-size:52px;font-weight:300;letter-spacing:-1px;margin-right:6px}
 /* réglages */
 #regl{position:absolute;top:0;left:0;right:0;bottom:0;background:#121114;z-index:9;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:34px 44px}
 #regl h1{font-size:30px;font-weight:300;margin-bottom:20px}
@@ -494,10 +504,52 @@ var LED_MIN = '';
 function point(x, y, r, on, id, cls) {
   return '<i' + (id ? ' id="' + id + '"' : '') + ' class="dt' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" style="left:' + Math.round(x - r) + 'px;top:' + Math.round(y - r) + 'px;width:' + Math.round(2 * r) + 'px;height:' + Math.round(2 * r) + 'px"></i>';
 }
+var MOTS = [[['IL','il'],['EST','est'],['DEUX','h2'],['QUATRE','h4']],
+  [['TROIS','h3'],['NEUF','h9'],['UNE','h1'],['SEPT','h7']],
+  [['HUIT','h8'],['SIX','h6'],['CINQ','h5'],['MIDI','h12']],
+  [['DIX','h10'],['MINUIT','h0'],['ONZE','h11']],
+  [['HEURE','hr'],['S','hs',1],['MOINS','mo'],['LE','le']],
+  [['DIX','m10'],['ET','et'],['QUART','qu'],['DEMIE','de']],
+  [['VINGT','m20'],['CINQ','m5']]];
+var MOTS_MIN = { 5: ['m5'], 10: ['m10'], 15: ['et','qu'], 20: ['m20'], 25: ['m20','m5'], 30: ['et','de'],
+  35: ['mo','m20','m5'], 40: ['mo','m20'], 45: ['mo','le','qu'], 50: ['mo','m10'], 55: ['mo','m5'] };
+function motsAllumes(d) {
+  var h = d.getHours(), m = Math.floor(d.getMinutes() / 5) * 5, o = { il: 1, est: 1 }, k, t, i;
+  if (m >= 35) h++;
+  h = h % 24;
+  k = h === 0 ? 'h0' : (h === 12 ? 'h12' : 'h' + (h % 12 || 12));
+  o[k] = 1;
+  if (k !== 'h0' && k !== 'h12') { o.hr = 1; if (k !== 'h1') o.hs = 1; }
+  t = MOTS_MIN[m] || [];
+  for (i = 0; i < t.length; i++) o[t[i]] = 1;
+  return o;
+}
+function prochainRdv() {
+  var l = evenements(2), now = Date.now(), auj = new Date().getDate(), i, e;
+  for (i = 0; i < l.length; i++) {
+    e = l[i].e;
+    if (e.j || e.s < now) continue;
+    var t = e.t || '';
+    if (t.length > 26) t = t.substring(0, 25) + '…';
+    return (l[i].d.getDate() === auj ? '' : 'Demain ') + '<b>' + hm(new Date(e.s)) + '</b> ' + esc(t);
+  }
+  return '';
+}
 function horlogeLED(d) {
-  var m = DONNEES && DONNEES.meteo && DONNEES.meteo.actuel;
-  return '<div id="ambH">' + deux(d.getHours()) + '<span>:</span>' + deux(d.getMinutes()) + '</div>' +
-    '<div id="ledTxt">' + esc(maj1(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + maj1(MOIS[d.getMonth()])) + (m ? ' · ' + Math.round(m.temp) + '°' : '') + '</div>';
+  var m = DONNEES && DONNEES.meteo && DONNEES.meteo.actuel, o = motsAllumes(d), g = '', r, i, w, cls, rdv = '';
+  for (r = 0; r < MOTS.length; r++) {
+    g += '<div>';
+    for (i = 0; i < MOTS[r].length; i++) {
+      w = MOTS[r][i];
+      cls = !o[w[1]] ? '' : (w[1] === 'il' || w[1] === 'est' ? 'mi' : (w[1].charAt(0) === 'h' ? 'mh' : 'mm'));
+      g += (i && !w[2] ? ' ' : '') + '<b' + (cls ? ' class="' + cls + '"' : '') + '>' + w[0] + '</b>';
+    }
+    g += '</div>';
+  }
+  try { rdv = prochainRdv(); } catch (e) {}
+  return '<div id="mHaut">MAISON · ' + esc((JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]).toUpperCase()) + '</div>' +
+    '<div id="mGrille">' + g + '</div>' +
+    '<div id="mBas"><b id="mT">' + hm(d) + '</b>' + (m ? ' · ' + Math.round(m.temp) + '°' : '') + (rdv ? ' · ' + rdv : '') + '</div>';
 }
 function secondesLED() {
   if ($('amb').style.display !== 'block') return;
@@ -507,7 +559,7 @@ function secondesLED() {
 
 function majAmb(d, nuit) {
   var cle = hm(d) + (DONNEES && DONNEES.meteo && DONNEES.meteo.actuel ? DONNEES.meteo.actuel.temp : '');
-  if (cle !== LED_MIN || !$('ambH')) { LED_MIN = cle; $('ambBox').innerHTML = horlogeLED(d); }
+  if (cle !== LED_MIN || !$('mGrille')) { LED_MIN = cle; $('ambBox').innerHTML = horlogeLED(d); }
   var mi = d.getMinutes(), dx = ((mi * 37) % 21) - 10, dy = ((mi * 53) % 17) - 8, k = Math.min(window.innerWidth / 1024, window.innerHeight / 768), tr = 'translate(' + dx + 'px,' + dy + 'px) scale(' + k.toFixed(3) + ')';
   $('ambBox').style.webkitTransform = tr; $('ambBox').style.transform = tr;
   $('amb').className = nuit ? 'nuit' : '';
