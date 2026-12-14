@@ -232,7 +232,9 @@ svg{display:block}
 #ambH{position:absolute;left:0;right:0;top:170px;text-align:center;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:300px;line-height:300px;letter-spacing:-8px;color:#fff}
 #ambH span{margin:0 6px}
 #ledTxt{position:absolute;left:0;right:0;top:500px;text-align:center;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:46px;font-weight:700;color:#fff}
-#amb.nuit #ambBox{opacity:.45}
+#amb.nuit #ambBox{opacity:.16}
+#amb.nuit #hD{background:#05080f}
+#amb.nuit #hD .mont{display:none}
 /* veille : horloge en mots */
 #mHaut{position:absolute;left:84px;top:62px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:20px;letter-spacing:6px;color:#ff8a3d}
 #mGrille{position:absolute;left:80px;right:50px;top:112px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:60px;line-height:77px;font-weight:700;letter-spacing:3px;color:#1c1c1e;white-space:nowrap}
@@ -1265,7 +1267,7 @@ function afficher() {
 
 /* ---------- Mise à jour automatique ---------- */
 /* À chaque publication : changer VERSION. L'écran vérifie toutes les 10 min et se recharge tout seul. */
-var VERSION = '2026-12-12d', NOUVELLE = '';
+var VERSION = '2026-12-14a', NOUVELLE = '';
 function verifierVersion() {
   try {
     var x = new XMLHttpRequest();
